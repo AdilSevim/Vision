@@ -3,6 +3,27 @@
 > Token biterse ya da başka bir ajan devralırsa buradan devam edilir.
 > Her oturum sonunda güncelle. En yeni bilgi en üstte.
 
+## Durum: 2026-12-12 08:15 · Beyaz tasarım + adaptasyon + mesajlaşma (Claude)
+
+- **Uygulama beyaz Android tasarımında** (Codex C7/C8/C10 paketi): `mobile/src/theme.ts` rolleri, yeni ikon/açılış (248 dp lockup),
+  arama → düz sonuç satırları → ayrıntı paneli (Yol tarifi, Telefonla ara = sistem arayıcı, Mesaj, Var mı? Sor).
+- **Adaptasyon sistemi:** ilk kullanım ipucu (cihaz başına bir kez), rozet açıklaması, esnaf «İlk adımlar» (gerçek sayılar,
+  `get_my_progress`), Yardım + «Bize yaz» (`send_support_message`), müşteri «Sorduklarım» (`get_my_asked_requests`),
+  kullanım olayları (`log_app_event`), iç `adoption_funnel` görünümü.
+- **Mesajlaşma:** `0013_messaging.sql` + Mesajlar listesi ve sohbet (4 sn yoklama). Demo dükkânlar mesaj almaz.
+- **0012 (Codex yazdı, Claude bitirdi), 0013 ve 0014 (Claude):** Codex'in kotası 15:32'ye kadar doldu; DB işlerini Claude
+  devraldı. 0014: gerçek dükkânın yanıtı artık «Demo verisi» görünmüyor (talep ve stok bayrağı katalogdan değil dükkândan).
+- **Doğrulama:** yerel Supabase'de temiz reset 0001–0014 + seed, `verify.sql` geçti; C11/C12 uçtan uca SQL testleri geçti
+  (soru → yanıt → Sorduklarım; mesaj iki taraf; yabancı/demo/boş reddedildi). Tarayıcıda: kayıt, arama, rozetler, ayrıntı,
+  mesaj gönder/al, yardım. tsc + lint temiz. Commit'ler: bbd5e568, e3d318ec, 0356f582.
+- **APK:** yerel Gradle (Android Studio JBR) ile. Son APK, bulut Supabase URL'si gelince derlenecek.
+- **Manus:** M2 (sunum), M3 (iki telefonlu demo senaryosu), M4 (beyaz marka kılavuzu) verildi.
+
+### Açık
+- Bulut Supabase projesi (Adil): URL + anon anahtar + DB şifresi; e-posta doğrulaması kapalı.
+- Web'de sayfa yenilenince derin bağlantı ana ekrana dönüyor (mobilde etkisi yok).
+- Konum izni yanıtlanmazsa web'de her aramada 10 sn bekleme.
+
 ## Durum: 2026-12-12 · Analiz sistemi aktarımı ve OSTİM pilotu (Codex)
 
 - [Aktarım paketi](outputs/01a26841-b0d0-72d0-850d-ec1d47531bf1/Vision-Android-Analiz-Aktarim.zip) beyaz Android referansını, tema değerlerini ve marka varlıklarını içeriyor. [Başlangıç ve kabul koşulları](outputs/01a26841-b0d0-72d0-850d-ec1d47531bf1/BASLA.md) başka çalışma alanındaki analiz sistemine uygulanacak adımları tanımlar. ZIP ayrı klasöre çıkarıldı, beyaz ekranlar ve örnek iletişim çevrimdışı Chrome'da doğrulandı.

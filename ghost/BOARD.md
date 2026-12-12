@@ -41,7 +41,9 @@ Kurallar: `ghost/ANAYASA.md`. Bitirince tek satırla ne yaptığını ve nasıl 
 | # | Görev | Durum | Not |
 |---|---|---|---|
 | M1 | Marka kılavuzu, logo seti, giriş animasyonu yaması | ✅ | Claude uyguladı (A2) |
-| M2 | Jüri sunumu (5 dk): hikâye, döngü, demo akışı, iş modeli | ⏳ | Adil onaylarsa. Ayrıntı: `ghost/inbox/manus.md` |
+| M2 | Jüri sunumu (5 dk): hikâye, döngü, demo akışı, iş modeli | 🔄 Manus | Adil onayladı. `brand/pitch/` |
+| M3 | İki telefonlu APK demo senaryosu | 🔄 Manus | `brand/pitch/DEMO.md`, önce bu |
+| M4 | Marka kılavuzu beyaz yöne | ⏳ Manus | V `#171717`, kıvrım `#454545` |
 
 ## Adil'e sorular
 
