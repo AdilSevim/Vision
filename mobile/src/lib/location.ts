@@ -15,13 +15,27 @@ async function hasPermission(): Promise<boolean> {
   return (await Location.requestForegroundPermissionsAsync()).granted;
 }
 
+// One permission request per app session: an unanswered prompt is waited for once (10 s), after
+// that searches go ahead immediately and pick up the answer whenever the user gives it.
+let permission: Promise<boolean> | null = null;
+let waitedOut = false;
+
 /**
  * Best-effort current position for ranking by distance.
  * Never blocks search: on denial, error, an unanswered permission prompt or slowness it resolves to null.
  */
 export async function getCoords(timeoutMs = 4000): Promise<Coords | null> {
   try {
-    if (!(await within(hasPermission(), PERMISSION_WAIT_MS))) return null;
+    if (!permission) permission = hasPermission().catch(() => false);
+    const granted = await within(permission, waitedOut ? 50 : PERMISSION_WAIT_MS);
+    if (granted === null) {
+      waitedOut = true;
+      return null;
+    }
+    if (!granted) {
+      permission = null; // re-check next time (the user may enable it in settings)
+      return null;
+    }
 
     const last = await Location.getLastKnownPositionAsync({ maxAge: 5 * 60_000 });
     if (last) return { lat: last.coords.latitude, lng: last.coords.longitude };
