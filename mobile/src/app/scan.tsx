@@ -133,9 +133,9 @@ export default function Scan() {
               }}
               style={[styles.mic, voice.state === 'recording' && styles.micOn]}>
               {voice.state === 'working' ? (
-                <ActivityIndicator color={colors.aqua} size="large" />
+                <ActivityIndicator color={colors.primary} size="large" />
               ) : (
-                <Icon name="mic" size={56} color={voice.state === 'recording' ? colors.onAqua : colors.aqua} />
+                <Icon name="mic" size={56} color={voice.state === 'recording' ? colors.onPrimary : colors.primary} />
               )}
             </PressableScale>
             <Text style={styles.lead}>
@@ -146,7 +146,7 @@ export default function Scan() {
         ) : (
           <View style={{ gap: space.md }}>
             <PressableScale accessibilityRole="button" onPress={() => fromPhoto(false)} style={styles.shoot}>
-              <Icon name="camera" size={44} color={colors.onAqua} />
+              <Icon name="camera" size={44} color={colors.onPrimary} />
               <Text style={styles.shootLabel}>{t.scan.takePhoto}</Text>
             </PressableScale>
             <Button label={t.scan.gallery} variant="secondary" onPress={() => fromPhoto(true)} />
@@ -158,7 +158,7 @@ export default function Scan() {
         <View style={styles.working}>
           {step.photoUri ? <Image source={{ uri: step.photoUri }} style={styles.photo} /> : null}
           {step.transcript ? <Text style={styles.quote}>“{step.transcript}”</Text> : null}
-          <ActivityIndicator color={colors.aqua} />
+          <ActivityIndicator color={colors.primary} />
           <Text style={styles.muted}>{t.customer.identifying}</Text>
         </View>
       ) : null}
@@ -218,7 +218,7 @@ export default function Scan() {
       {step.kind === 'done' ? (
         <View style={styles.center}>
           <View style={styles.doneMark}>
-            <Icon name="store" size={40} color={colors.onAqua} />
+            <Icon name="store" size={40} color={colors.onPrimary} />
           </View>
           <Text style={styles.doneName}>{step.name}</Text>
           <Text style={styles.lead}>{t.scan.added}</Text>
@@ -245,20 +245,20 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.surface,
     borderWidth: 2,
-    borderColor: colors.aqua,
+    borderColor: colors.primary,
   },
-  micOn: { backgroundColor: colors.aqua },
+  micOn: { backgroundColor: colors.primary },
   lead: { ...type.bodyStrong, color: colors.text, textAlign: 'center' },
   example: { ...type.body, color: colors.textFaint, textAlign: 'center' },
   shoot: {
     minHeight: 180,
     borderRadius: radius.lg,
-    backgroundColor: colors.aqua,
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
     gap: space.md,
   },
-  shootLabel: { ...type.bigAction, color: colors.onAqua },
+  shootLabel: { ...type.bigAction, color: colors.onPrimary },
   working: { alignItems: 'center', gap: space.md, paddingVertical: space.lg },
   photo: { width: '100%', aspectRatio: 4 / 3, borderRadius: radius.lg, backgroundColor: colors.surface },
   quote: { ...type.body, color: colors.text, textAlign: 'center' },
@@ -274,17 +274,17 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: colors.border,
   },
-  optionOn: { borderColor: colors.aqua },
+  optionOn: { borderColor: colors.primary },
   optionName: { ...type.bodyStrong, color: colors.text },
   radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.border },
-  radioOn: { borderColor: colors.aqua, backgroundColor: colors.aqua },
+  radioOn: { borderColor: colors.primary, backgroundColor: colors.primary },
   row: { flexDirection: 'row', gap: space.md },
   flex1: { flex: 1 },
   doneMark: {
     width: 88,
     height: 88,
     borderRadius: 44,
-    backgroundColor: colors.aqua,
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },

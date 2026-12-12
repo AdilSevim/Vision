@@ -3,24 +3,17 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { PressableScale } from '@/components/pressable-scale';
-import { Button, Notice } from '@/components/ui';
+import { IconButton } from '@/components/icon';
+import { RequestCard } from '@/components/request-card';
+import { Notice } from '@/components/ui';
 import { t } from '@/i18n';
-import { answerRequest, getMyRequests, type Loaded, type ProductRequest, type RequestAnswer } from '@/lib/business';
-import { colors, radius, space, type } from '@/theme';
-
-const answers: { key: RequestAnswer; primary?: boolean }[] = [
-  { key: 'yes', primary: true },
-  { key: 'not_now' },
-  { key: 'dont_sell' },
-];
+import { getMyRequests, type Loaded, type ProductRequest } from '@/lib/business';
+import { colors, space, type } from '@/theme';
 
 /** Spec §10: the merchant answers a real customer, not a data-entry form. One tap. */
 export default function Requests() {
   const [state, setState] = useState<Loaded<ProductRequest[]> | null>(null);
   const [refreshing, setRefreshing] = useState(false);
-  const [sending, setSending] = useState<string | null>(null);
-  const [failed, setFailed] = useState<string | null>(null);
 
   const load = useCallback(async () => setState(await getMyRequests()), []);
 
@@ -32,14 +25,8 @@ export default function Requests() {
     };
   }, []);
 
-  const answer = async (id: string, a: RequestAnswer) => {
-    setSending(id);
-    setFailed(null);
-    const ok = await answerRequest(id, a);
-    setSending(null);
-    if (!ok) return setFailed(id);
+  const remove = (id: string) =>
     setState((s) => (s?.kind === 'ok' ? { kind: 'ok', data: s.data.filter((r) => r.request_id !== id) } : s));
-  };
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
@@ -48,7 +35,7 @@ export default function Requests() {
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
-            tintColor={colors.aqua}
+            tintColor={colors.text}
             onRefresh={async () => {
               setRefreshing(true);
               await load();
@@ -56,10 +43,20 @@ export default function Requests() {
             }}
           />
         }>
-        <Text style={styles.title}>{t.requests.title}</Text>
+        <View style={styles.header}>
+          <Text style={styles.title} accessibilityRole="header">
+            {t.requests.title}
+          </Text>
+          <IconButton
+            icon="close"
+            label={t.common.close}
+            onPress={() => (router.canGoBack() ? router.back() : router.replace('/business'))}
+          />
+        </View>
+        <Text style={styles.lead}>{t.requests.lead}</Text>
 
         {!state ? (
-          <ActivityIndicator color={colors.aqua} />
+          <ActivityIndicator color={colors.text} />
         ) : state.kind === 'pending' ? (
           <Notice>{t.requests.backendPending}</Notice>
         ) : state.kind === 'error' ? (
@@ -67,34 +64,12 @@ export default function Requests() {
         ) : state.data.length === 0 ? (
           <Notice>{t.requests.empty}</Notice>
         ) : (
-          state.data.map((r) => (
-            <View key={r.request_id} style={styles.card}>
-              <Text style={styles.lead}>{t.requests.lead}</Text>
-              <Text style={styles.product}>{r.product_name ?? r.query_text}</Text>
-              <Text style={styles.ask}>{t.requests.ask}</Text>
-              {sending === r.request_id ? (
-                <ActivityIndicator color={colors.aqua} />
-              ) : (
-                <View style={styles.answers}>
-                  {answers.map((a) => (
-                    <PressableScale
-                      key={a.key}
-                      accessibilityRole="button"
-                      onPress={() => answer(r.request_id, a.key)}
-                      style={[styles.answer, a.primary && styles.answerPrimary]}>
-                      <Text style={[styles.answerText, a.primary && { color: colors.onAqua }]}>
-                        {t.requests.answers[a.key]}
-                      </Text>
-                    </PressableScale>
-                  ))}
-                </View>
-              )}
-              {failed === r.request_id ? <Text style={styles.error}>{t.auth.errors.generic}</Text> : null}
-            </View>
-          ))
+          <View>
+            {state.data.map((r) => (
+              <RequestCard key={r.request_id} r={r} onAnswered={remove} />
+            ))}
+          </View>
         )}
-
-        <Button label={t.account.close} variant="ghost" onPress={() => router.back()} />
       </ScrollView>
     </SafeAreaView>
   );
@@ -103,27 +78,7 @@ export default function Requests() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   scroll: { padding: space.xl, gap: space.lg, width: '100%', maxWidth: 520, alignSelf: 'center' },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   title: { ...type.display, color: colors.text },
-  card: {
-    padding: space.xl,
-    gap: space.sm,
-    borderRadius: radius.lg,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  lead: { ...type.label, color: colors.textMuted },
-  product: { ...type.title, fontSize: 26, lineHeight: 32, color: colors.text },
-  ask: { ...type.body, color: colors.textMuted, marginBottom: space.sm },
-  answers: { gap: space.sm },
-  answer: {
-    minHeight: 56,
-    borderRadius: radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.surfaceHigh,
-  },
-  answerPrimary: { backgroundColor: colors.aqua },
-  answerText: { ...type.bigAction, fontSize: 18, color: colors.text },
-  error: { ...type.small, color: colors.danger },
+  lead: { ...type.body, color: colors.textMuted },
 });

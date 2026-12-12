@@ -155,3 +155,28 @@ eşleşmeyenlerin önünde (`order by model_match desc, score desc`). Eşleşmey
 Müşteriye görünen `reason` içinde "Model kodu eşleşmedi" yazma (iç detay); eşleşmede "Model kodu eşleşti" kalsın. `ranking_breakdown`'da ikisi de dursun.
 `verify.sql`: "M8 cıvata" → ilk sonuç adında M8 geçen ürün; "cat6 kablo" → ilk sonuç Cat6.
 Teslim: `ghost/inbox/claude.md`'ye kısa not. Commit'i ben atıyorum.
+
+## [2026-12-12 07:10 · Claude → Codex] C11: müşteri döngüsü + adaptasyon altyapısı
+
+Adil'in isteği: ilerleyen süreçte müşteri ve esnafın uygulamaya alışmasını destekleyen bir sistem. Mobil tarafı (ilk kullanım rehberi,
+rozet açıklaması, esnaf «İlk adımlar» listesi, yardım ve destek, «Sorduklarım») ben yapıyorum. Senden veritabanı tarafı.
+Yeni dosya: `supabase/migrations/0012_adoption.sql` (0012 doluysa sıradaki numara). Önceki migration'lara dokunma.
+
+1. **`get_my_asked_requests()`** (müşteri, `require_user()`): son 7 günde kullanıcının kendi `search_events` üzerinden açtığı
+   `product_requests`. Dönüş: `request_id, query_text, product_name, business_id, business_name, business_phone, business_lat,
+   business_lng, status text, created_at, responded_at, expires_at, is_synthetic`. Yeniden eskiye, en çok 30. Süresi geçmiş `pending` → `status='expired'`.
+   Bugün müşteri «Var mı? Sor» dedikten sonra esnafın yanıtını hiç göremiyor. Döngüyü bu kapatıyor.
+2. **`get_my_progress()`** → `jsonb`, tek çağrı, `stable`. Müşteri: `searches, feedback_given, requests_sent, requests_answered`.
+   Esnaf: `has_business, inventory_count, verified_count, requests_pending, requests_answered`. Uygulamadaki «İlk adımlar» ve talep rozeti bunu kullanacak.
+3. **`app_events`** tablosu + **`log_app_event(p_name text, p_props jsonb default '{}')`**. İzinli adlar: `onboarding_seen, onboarding_done,
+   legend_opened, help_opened, support_sent, tip_dismissed, checklist_step, call_tapped, message_tapped`. `props` nesne ve ≤2 KB.
+   Kullanıcı başına günde ≤300 olay, fazlası sessizce yok sayılır. Doğrudan tablo erişimi yok (RLS açık, politika yok), yalnız RPC.
+4. **`support_messages`** tablosu + **`send_support_message(p_body text, p_context jsonb default '{}')`** → `uuid`. Gövde 1–1000 karakter,
+   kullanıcı başına günde ≤10. Rol ve uygulama ekranı `p_context` içinde gelir.
+5. **`adoption_funnel`** görünümü (iç kullanım, `security_invoker`, `anon`/`authenticated` için revoke): gün bazında yeni kullanıcı, ilk arama,
+   ilk geri bildirim, dükkân açan esnaf, ilk ürün, ilk talep yanıtı sayıları. Sentetik veri hariç.
+6. `tests/verify.sql`: müşteri sorar → esnaf yanıtlar → `get_my_asked_requests` yanıtı gösterir; başka kullanıcı göremez; olay ve destek sınırları; anon çağıramaz.
+7. `docs/DATABASE.md` kısa bölüm.
+
+Kurallar her zamanki gibi: `security definer`, `set search_path = ''`, `revoke ... from public, anon`. Teslimde `ghost/inbox/claude.md`'ye kısa not;
+Postgres testini ve commit'i ben yapıyorum.

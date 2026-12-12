@@ -41,11 +41,11 @@ export function FeedbackCard({ prompt, onDone }: { prompt: FeedbackPrompt; onDon
       <Text style={styles.question}>{step === 'ask' ? t.feedback.question : t.feedback.why}</Text>
 
       {busy ? (
-        <ActivityIndicator color={colors.aqua} />
+        <ActivityIndicator color={colors.primary} />
       ) : step === 'ask' ? (
         <View style={styles.row}>
-          <PressableScale containerStyle={styles.flex} style={[styles.answer, styles.yes]} onPress={() => send(1, null)}>
-            <Text style={[styles.answerText, { color: colors.onAqua }]}>{t.feedback.yes}</Text>
+          <PressableScale containerStyle={styles.flex} style={styles.answer} onPress={() => send(1, null)}>
+            <Text style={styles.answerText}>{t.feedback.yes}</Text>
           </PressableScale>
           <PressableScale containerStyle={styles.flex} style={styles.answer} onPress={() => setStep('why')}>
             <Text style={styles.answerText}>{t.feedback.no}</Text>
@@ -66,7 +66,7 @@ export function FeedbackCard({ prompt, onDone }: { prompt: FeedbackPrompt; onDon
             ))}
           </View>
           <PressableScale style={[styles.answer, styles.yes]} onPress={() => send(0, reason)}>
-            <Text style={[styles.answerText, { color: colors.onAqua }]}>{t.feedback.send}</Text>
+            <Text style={[styles.answerText, { color: colors.onPrimary }]}>{t.feedback.send}</Text>
           </PressableScale>
         </>
       )}
@@ -94,9 +94,7 @@ const styles = StyleSheet.create({
     padding: space.lg,
     gap: space.md,
     borderRadius: radius.lg,
-    backgroundColor: colors.surfaceHigh,
-    borderWidth: 1,
-    borderColor: colors.aqua,
+    backgroundColor: colors.surface,
   },
   context: { ...type.small, color: colors.textMuted },
   question: { ...type.title, color: colors.text },
@@ -106,11 +104,11 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.surface,
+    backgroundColor: colors.bg,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.controlBorder,
   },
-  yes: { backgroundColor: colors.aqua, borderColor: colors.aqua },
+  yes: { backgroundColor: colors.primary, borderColor: colors.primary },
   answerText: { fontFamily: fonts.semi, fontSize: 16, color: colors.text },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   chip: {
@@ -118,11 +116,12 @@ const styles = StyleSheet.create({
     paddingVertical: space.sm,
     borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.controlBorder,
+    backgroundColor: colors.bg,
   },
-  chipOn: { borderColor: colors.aqua, backgroundColor: colors.surface },
-  chipText: { ...type.label, color: colors.textMuted },
-  chipTextOn: { color: colors.aqua },
+  chipOn: { borderColor: colors.primary, backgroundColor: colors.primary },
+  chipText: { ...type.label, color: colors.text },
+  chipTextOn: { color: colors.onPrimary },
   error: { ...type.small, color: colors.danger },
   skip: { alignSelf: 'center' },
   skipText: { ...type.label, color: colors.textMuted },

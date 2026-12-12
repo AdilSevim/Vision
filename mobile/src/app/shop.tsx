@@ -64,7 +64,7 @@ export default function Shop() {
   if (loading) {
     return (
       <Screen>
-        <ActivityIndicator color={colors.aqua} style={{ marginTop: space.xxxl }} />
+        <ActivityIndicator color={colors.primary} style={{ marginTop: space.xxxl }} />
       </Screen>
     );
   }
@@ -84,11 +84,11 @@ export default function Shop() {
 
       <PressableScale accessibilityRole="button" onPress={locate} style={[styles.locate, coords && styles.locateDone]}>
         {locating ? (
-          <ActivityIndicator color={colors.aqua} />
+          <ActivityIndicator color={colors.primary} />
         ) : (
-          <Icon name="pin" size={24} color={coords ? colors.onAqua : colors.aqua} />
+          <Icon name="pin" size={24} color={coords ? colors.onPrimary : colors.primary} />
         )}
-        <Text style={[styles.locateText, coords && { color: colors.onAqua }]}>
+        <Text style={[styles.locateText, coords && { color: colors.onPrimary }]}>
           {coords ? t.shop.locationSet : t.shop.useLocation}
         </Text>
       </PressableScale>
@@ -112,8 +112,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
     borderRadius: radius.md,
     borderWidth: 1.5,
-    borderColor: colors.aqua,
+    borderColor: colors.primary,
   },
-  locateDone: { backgroundColor: colors.aqua },
-  locateText: { ...type.bodyStrong, color: colors.aqua },
+  locateDone: { backgroundColor: colors.primary },
+  locateText: { ...type.bodyStrong, color: colors.primary },
 });

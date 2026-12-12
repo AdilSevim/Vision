@@ -3,6 +3,34 @@
 > Token biterse ya da başka bir ajan devralırsa buradan devam edilir.
 > Her oturum sonunda güncelle. En yeni bilgi en üstte.
 
+## Durum: 2026-12-12 · Analiz sistemi aktarımı ve OSTİM pilotu (Codex)
+
+- [Aktarım paketi](outputs/01a26841-b0d0-72d0-850d-ec1d47531bf1/Vision-Android-Analiz-Aktarim.zip) beyaz Android referansını, tema değerlerini ve marka varlıklarını içeriyor. [Başlangıç ve kabul koşulları](outputs/01a26841-b0d0-72d0-850d-ec1d47531bf1/BASLA.md) başka çalışma alanındaki analiz sistemine uygulanacak adımları tanımlar. ZIP ayrı klasöre çıkarıldı, beyaz ekranlar ve örnek iletişim çevrimdışı Chrome'da doğrulandı.
+- [OSTİM pilot market araştırması](outputs/01a26841-b0d0-72d0-850d-ec1d47531bf1/OSTIM-Marketler.xlsx) OSTİM Metro İstasyonu’nun 500 m çevresindeki 10 aday gıda marketini içeriyor. Konum, mesafe, kaynak, varsa telefon ve saat ile fotoğraf/logo bağlantıları kaydedildi. Excel yapısı, mesafeler ve 35 bağlantı kontrol edildi.
+
+## Durum: 2026-12-12 · Mesajlar ve telefon (Codex)
+
+- Beyaz Android önizlemesine mesaj listesi, sohbet ve telefon araması eklendi. Dükkân ayrıntısı sohbeti ve telefonu açıyor. Örnek mesaj sohbet ve liste özetine yansıyor. Örnek arama başlatılabiliyor, bitirilebiliyor ve sohbete dönülebiliyor. [Ekran kuralları](VISION_UI_DIRECTION.md)
+- Chrome’da 393 ve 360 dp genişlikler, iletişim ekranları ve dükkân ayrıntısından geçiş doğrulandı. Mesaj ve arama yerel örnek davranışlarıdır. Expo aktarımı için Claude’un kutusuna not eklendi.
+
+## Durum: 2026-12-12 · Beyaz Android arayüzü (Codex)
+
+- [Güncel Android tasarım yönü](VISION_UI_DIRECTION.md) 393 × 852 dp tuval, beyaz zemin, nötr siyah tipografi ve turuncu Vision işaretlerini tanımlar. Açılış logosu 248 dp, kamera kadrajı açık gri. Sonuç satırında dükkân fotoğrafı veya logosu, ayrıntıda geniş fotoğraf alanı bulunur. Demo fotoğrafı temsili olarak etiketlenir.
+- Etkileşimli tasarım `C:/Users/adils/.codex/visualizations/2026/12/12/01a26841-b0d0-72d0-850d-ec1d47531bf1/vision-android-beyaz.html`. Chrome’da 393 ve 360 dp yerleşim, beyaz geçişler, stok rozetleri ve örnek akışlar doğrulandı. Mobil TypeScript ve Expo lint geçti. Yerel Android entegrasyonu mobil ekibin kapsamındadır.
+
+### Açık sorular
+
+- Expo’da sistem açılışı, ilk ekran, kamera ara durumları ve sistem çubukları aynı beyazla uygulanmalı. Marka kaynaklarında koyu yazı ve turuncu noktalar Manus’un aktarımına bağlı. Ayrıntılar ilgili ajan kutularında.
+
+## Durum: 2026-12-12 · Mobil arayüz yönü (Codex)
+
+- [Tasarım yönü ve ekranlar](VISION_UI_DIRECTION.md) dokuz ekran referansı ve 12 saniyelik kaydı Vision’a uyarlıyor. Açık kırık beyaz arama ve esnaf görünümleri, Gece laciverti kamera, düz sonuç listesi ve alt paneller. Görsel dil logo, tipografi, ikon ve arayüz kontrollerinden oluşuyor.
+- Etkileşimli ekran tasarımı `C:/Users/adils/.codex/visualizations/2026/12/12/01a26841-b0d0-72d0-850d-ec1d47531bf1/vision-marka-arayuzu.html`. Chrome’da beş ekran, boş sonuç, tarama, geri bildirim, esnaf onayı ve 320 px yerleşim kontrol edildi. `npx tsc --noEmit` ve `npx expo lint` geçti. Kamera, ses ve ziyaret örnek kayıtlarla gösteriliyor.
+
+### Açık sorular
+
+- Expo ekranlarına ve marka kılavuzuna aktarım, Claude ve Manus'un alanında. C6 tasarım yönü, C5'teki turuncu düğmeli renk çalışmasından sonra hazırlanmış güncel arayüz önerisi.
+
 ## Durum: 2026-12-12 · Renk sistemi (Codex)
 
 - [Renk sistemi önerisi](VISION_COLOR_SYSTEM_PROPOSAL.md) Tente turuncusunu `#FF8A38` ana eylemlere, dolu aquayı `#00F6D0` güncel stok rozetine bağlıyor. Lacivert zemin ve altı stok durumu arama ekranı önizlemesinde birlikte incelenebilir.

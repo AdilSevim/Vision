@@ -2,7 +2,12 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, View } from 'react-native';
 import Svg, { Circle, G, Path } from 'react-native-svg';
 
-import { markBox, markPalette as brand, markPaths, wordBox, wordDots, wordPath } from './vision-art';
+import { colors } from '@/theme';
+
+import { markBox, markPalette, markPaths, wordBox, wordDots, wordPath } from './vision-art';
+
+// On white the V and the wordmark are neutral black (docs/VISION_UI_DIRECTION.md); the awning keeps its orange.
+const brand = { ...markPalette, cream: colors.text, fold: '#454545' } as const;
 
 // Auth motion only. The panel coordinates are locked to the master SVG artwork.
 const timing = {
@@ -133,6 +138,18 @@ export function VisionWordmark({ width = 112 }: { width?: number }) {
         <Path d={wordPath} fill={brand.cream} />
         {wordDots.map(x => <Circle key={x} cx={x} cy={10} r={7.5} fill={brand.orange} />)}
       </Svg>
+    </View>
+  );
+}
+
+/** Header lockup: small mark + wordmark, as in the white Android direction. */
+export function VisionLockup({ height = 28 }: { height?: number }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: height * 0.22 }} accessible accessibilityRole="image" accessibilityLabel="Vision">
+      <VisionIdentityMark size={height} decorative />
+      <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+        <VisionWordmark width={height * 2.75} />
+      </View>
     </View>
   );
 }

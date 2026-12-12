@@ -6,6 +6,8 @@ export const tr = {
     { title: 'Bul', body: 'Hangi dükkanda olduğunu gör.' },
     { title: 'Git', body: 'Yol tarifi al, ürünü al.' },
   ],
+  common: { close: 'Kapat', ok: 'Tamam', soon: 'Yakında.', retry: 'Tekrar dene' },
+
   introNext: 'İleri',
   introSkip: 'Geç',
 
@@ -47,7 +49,16 @@ export const tr = {
   },
 
   customer: {
-    searchTitle: 'Ne arıyorsun?',
+    searchTitle: 'Yakınında\nne arıyorsun?',
+    searchField: 'Ürün adı veya kodu',
+    photoSearch: 'Fotoğrafla ara',
+    voiceSearch: 'Sesle ara',
+    exampleLabel: 'Örnek arama',
+    resultsLabel: 'Yakınındaki sonuçlar',
+    newSearch: 'Yeni arama',
+    callShop: 'Telefonla ara',
+    message: 'Mesaj',
+    why: 'Neden bu sırada?',
     camera: 'Fotoğrafla bul',
     cameraSub: 'Çek, tanıyalım.',
     gallery: 'Galeriden seç',
@@ -110,7 +121,75 @@ export const tr = {
     unavailable: 'Yok',
   },
 
+  // Badge legend: what each availability state promises (and what it doesn't).
+  legend: {
+    title: 'Rozetler ne demek?',
+    open: 'Rozetler',
+    rows: {
+      verified_current: 'Dükkân son kontrolde onayladı.',
+      customer_reported: 'Bir müşteri orada gördü.',
+      catalog_listed: 'Dükkânın listesinde var. Stok teyitli değil.',
+      ai_likely: 'Tahmin. Gitmeden sor.',
+      stale: 'Bilgi eski. Değişmiş olabilir.',
+      unavailable: 'Dükkân şu an yok dedi.',
+    },
+  },
+
+  // First-run tips. Seen once; always reachable again from Yardım.
+  tips: {
+    customer: 'Yaz, çek ya da söyle. Rozet, bilginin ne kadar kesin olduğunu gösterir.',
+    merchant: 'Ürünü söyle, rafa eklensin. Müşteri sorunca tek dokunuşla yanıtla.',
+  },
+
+  // "Sorduklarım": the shop's answer to "Var mı? Sor" comes back here.
+  asked: {
+    title: 'Sorduklarım',
+    status: {
+      pending: 'Bekliyor',
+      yes: 'Var',
+      not_now: 'Şu an yok',
+      dont_sell: 'Satmıyor',
+      later: 'Sonra bakacak',
+      expired: 'Yanıt gelmedi',
+    } as Record<string, string>,
+    empty: 'Henüz sormadın. Sonuçta «Var mı? Sor»a dokun.',
+  },
+
+  // Merchant onboarding checklist. Real counts only.
+  checklist: {
+    title: 'İlk adımlar',
+    progress: (done: number, total: number) => `${done}/${total}`,
+    shop: 'Dükkânını ekle',
+    product: 'İlk ürünü rafa ekle',
+    reply: 'Bir talebi yanıtla',
+    done: 'Hazırsın. Müşteriler seni görüyor.',
+  },
+
+  help: {
+    title: 'Yardım',
+    customer: [
+      { q: 'Sonuç neden «Olası»?', a: 'Dükkân henüz onaylamadı. Gitmeden «Var mı? Sor».' },
+      { q: '«Buldun mu?» neden soruluyor?', a: 'Cevabın sıralamayı herkes için düzeltir.' },
+      { q: 'Konumum ne için?', a: 'Yakındaki dükkânları sıralamak için. Yalnız yaklaşık konum saklanır.' },
+      { q: '«Demo verisi» ne?', a: 'Örnek dükkânlar. Gerçek stok değil.' },
+    ],
+    merchant: [
+      { q: 'Ürün nasıl eklerim?', a: '«Sesle ürün ekle»ye dokun, «6204 rulman, 4 tane, 180 lira» de.' },
+      { q: 'Talep ne?', a: 'Yakındaki bir müşteri ürün arıyor. Tek dokunuşla yanıtla.' },
+      { q: 'Müşteri ne görür?', a: 'Dükkân adı, konumu, telefonu ve ürünün durumu.' },
+    ],
+    contact: 'Bize yaz',
+    placeholder: 'Ne oldu? Kısaca yaz.',
+    send: 'Gönder',
+    sent: 'Aldık. Teşekkürler.',
+    tooLong: 'En çok 1000 karakter.',
+  },
+
   business: {
+    title: 'Dükkânım',
+    addVoiceMain: 'Sesle ürün ekle',
+    incoming: 'Gelen talepler',
+    seeAll: 'Tümü',
     greeting: (name: string) => (name ? `Merhaba ${name}` : 'Merhaba'),
     addByPhoto: 'Fotoğrafla ekle',
     addByVoice: 'Sesle ekle',
@@ -161,7 +240,7 @@ export const tr = {
     title: 'Talepler',
     lead: 'Yakınında bir müşteri arıyor',
     ask: 'Sende var mı?',
-    answers: { yes: 'Evet, var', not_now: 'Şu an yok', dont_sell: 'Satmıyorum', later: 'Sonra' },
+    answers: { yes: 'Var', not_now: 'Şu an yok', dont_sell: 'Satmıyorum', later: 'Sonra' },
     empty: 'Şimdilik talep yok.',
     backendPending: 'Talepler veritabanı kurulunca gelecek.',
   },
@@ -174,6 +253,8 @@ export const tr = {
 
   account: {
     role: { customer: 'Müşteri', merchant: 'İşletme' },
+    asked: 'Sorduklarım',
+    help: 'Yardım',
     signOut: 'Çıkış yap',
     close: 'Kapat',
   },

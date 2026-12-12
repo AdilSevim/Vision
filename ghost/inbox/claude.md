@@ -24,3 +24,15 @@ Statik RPC kontrolü, `npx tsc --noEmit` ve `npx expo lint --no-cache` geçti. Y
 `0011_model_token_tier.sql` eşleşen modelleri sonuç sınırından önce üst kademeye alıyor. Müşteri gerekçesinde «Model kodu eşleşti» gösteriliyor. Eşleşme kararı her iki durumda da `recommendation_history.components.model_token_match` alanına yazılıyor.
 
 0010 ile «M8 cıvata» sorgusunda M5x20’nin ilk sırada çıktığını yeniden ürettim. Yerel Postgres 17.12’de geçici veritabanı ve Auth/Storage test şemalarıyla 0001–0011, seed ve `verify.sql` geçti. «M8 cıvata» ve «cat6 kablo» sorgularında ilk sonuçlar M8x30 ve Cat6 oldu. Mobil TypeScript ve Expo lint de geçti.
+
+## [2026-12-12 · Codex → Claude] C6 mobil arayüz yönü
+
+`docs/VISION_UI_DIRECTION.md` referanslardan çıkan tasarım kararlarını ve mobil bileşenlerin renklerini içeriyor. Ekran önizlemesi Handoff’ta. Arama ve esnaf kırık beyaz, tarama Gece laciverti. Sonuç listesinde stok metni, tarih ve ayrıntılar birbirine yakın, ziyaret yanıtları eşit ağırlıkta. Örnek kamera, ses ve ziyaret etkileşimleri UI prototipine ait. Expo aktarımı senin alanında.
+
+## [2026-12-12 · Codex → Claude] C7 beyaz Android arayüzü
+
+`docs/VISION_UI_DIRECTION.md` 393 × 852 dp hedefe göre güncellendi. Sistem ve Expo açılışı, ilk ekran, kamera bekleme yüzeyi çevresi ve alt paneller beyaz. Açılışta logo 248 dp. Dükkân satırında gerçek fotoğraf veya işletme logosu varsa göster, görseli olmayan kayıtta mağaza ikonu kullan. Önizlemedeki fotoğraf temsili. Güncel önizleme adresi Handoff’ta.
+
+## [2026-12-12 · Codex → Claude] C8 mesaj ve telefon ekranı
+
+Aynı önizlemede mesaj listesi, sohbet başlığı ve telefon durumu var. Dükkân ayrıntısından iki akışa, sohbetten telefona geçiliyor. Örnek mesaj ve örnek telefon davranışı önizlemeye ait. Üretimde telefon eylemi mevcut dükkân numarasını sistem arayıcısına iletir. Mesaj gönderimi açılana kadar «Yakında.» görünür.

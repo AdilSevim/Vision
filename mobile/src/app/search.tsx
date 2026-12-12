@@ -2,12 +2,16 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, AppState, Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { AvailabilityBadge } from '@/components/availability-badge';
 import { FeedbackCard } from '@/components/feedback-card';
 import { Icon, IconButton } from '@/components/icon';
+import { BadgeLegend, FirstRunTip } from '@/components/onboarding';
 import { PressableScale } from '@/components/pressable-scale';
-import { Notice, Screen } from '@/components/ui';
-import { VisionIdentityMark } from '@/components/vision-identity';
+import { Sheet } from '@/components/sheet';
+import { Button, Notice, Screen } from '@/components/ui';
+import { VisionLockup } from '@/components/vision-identity';
 import { t } from '@/i18n';
+import { logEvent } from '@/lib/adoption';
 import { confidenceLabel, identifyProduct, pickPhoto, type IdentifiedProduct } from '@/lib/identify';
 import { getCoords } from '@/lib/location';
 import { searchLocalProducts, type SearchOutcome, type SearchResult } from '@/lib/search';
@@ -19,18 +23,20 @@ import {
   type FeedbackPrompt,
 } from '@/lib/visits';
 import { useVoiceInput, type VoiceOutcome } from '@/lib/voice';
-import { availabilityStyle, colors, fonts, radius, space, type } from '@/theme';
+import { colors, radius, space, touch, type } from '@/theme';
 
 const examples = t.customer.examples;
 
 export default function Search() {
   const [query, setQuery] = useState('');
+  const [searched, setSearched] = useState('');
   const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState<SearchOutcome | null>(null);
   const [hint, setHint] = useState<string | null>(null);
   const [focused, setFocused] = useState(false);
-  const [exampleIndex, setExampleIndex] = useState(0);
   const [prompts, setPrompts] = useState<FeedbackPrompt[]>([]);
+  const [photoMenu, setPhotoMenu] = useState(false);
+  const [legend, setLegend] = useState(false);
 
   // Ask "Buldun mu?" when the user comes back (e.g. from the maps app).
   useEffect(() => {
@@ -40,16 +46,10 @@ export default function Search() {
     return () => sub.remove();
   }, []);
 
-  // Placeholder cycles through real example searches: teaches without extra text.
-  useEffect(() => {
-    if (focused || query) return;
-    const id = setInterval(() => setExampleIndex((i) => (i + 1) % examples.length), 2400);
-    return () => clearInterval(id);
-  }, [focused, query]);
-
   const run = async (text = query) => {
     if (!text.trim() || busy) return;
     setQuery(text);
+    setSearched(text.trim());
     setHint(null);
     setBusy(true);
     setOutcome(await searchLocalProducts(text, await getCoords()));
@@ -79,6 +79,7 @@ export default function Search() {
   const [identified, setIdentified] = useState<IdentifiedProduct | null>(null);
 
   const searchByPhoto = async (fromLibrary: boolean) => {
+    setPhotoMenu(false);
     if (busy || identifying) return;
     const photo = await pickPhoto(fromLibrary).catch(() => null);
     if (!photo) return;
@@ -99,11 +100,21 @@ export default function Search() {
     run(top.name);
   };
 
+  const openLegend = () => {
+    logEvent('legend_opened', { from: 'search' });
+    setLegend(true);
+  };
+
+  const recording = voice.state === 'recording';
+
   return (
     <Screen>
       <View style={styles.header}>
-        <VisionIdentityMark size={36} />
-        <IconButton icon="user" label="Hesap" onPress={() => router.push('/account')} />
+        <VisionLockup height={26} />
+        <View style={styles.headerActions}>
+          <IconButton icon="list" label={t.asked.title} onPress={() => router.push('/asked')} />
+          <IconButton icon="user" label="Hesap" onPress={() => router.push('/account')} />
+        </View>
       </View>
 
       {prompts[0] ? (
@@ -112,350 +123,402 @@ export default function Search() {
           prompt={prompts[0]}
           onDone={() => setPrompts((p) => p.slice(1))}
         />
-      ) : null}
+      ) : (
+        <FirstRunTip id="customer-search" text={t.tips.customer} actionLabel={t.legend.open} onAction={openLegend} />
+      )}
 
-      <Text style={styles.title}>{t.customer.searchTitle}</Text>
+      <Text style={styles.title} accessibilityRole="header">
+        {t.customer.searchTitle}
+      </Text>
 
       <View style={[styles.searchBox, focused && styles.searchBoxFocused]}>
-        <Icon name="search" size={22} color={focused ? colors.aqua : colors.textFaint} />
         <TextInput
           value={query}
           onChangeText={setQuery}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
-          placeholder={examples[exampleIndex]}
+          placeholder={t.customer.searchField}
           placeholderTextColor={colors.textFaint}
-          selectionColor={colors.aqua}
+          selectionColor={colors.accent}
           returnKeyType="search"
           onSubmitEditing={() => run()}
           style={styles.searchInput}
-          accessibilityLabel={t.customer.searchTitle}
+          accessibilityLabel={t.customer.searchField}
         />
-        {query.trim() ? (
-          <PressableScale
-            accessibilityRole="button"
-            accessibilityLabel={t.customer.search}
-            onPress={() => run()}
-            style={styles.searchGo}>
-            <Icon name="arrow" color={colors.onAqua} />
-          </PressableScale>
-        ) : null}
-      </View>
-
-      <View style={styles.modes}>
-        {/* Gallery sits on top of the camera card, not inside it: nested buttons are invalid on web. */}
-        <View style={styles.flex1}>
-          <PressableScale
-            accessibilityRole="button"
-            accessibilityLabel={t.customer.camera}
-            onPress={() => searchByPhoto(false)}
-            containerStyle={styles.flex1}
-            style={styles.cameraCard}>
-            <View style={styles.cameraIcon}>
-              <Icon name="camera" size={26} color={colors.aqua} />
-            </View>
-            <View>
-              <Text style={styles.cameraLabel}>{t.customer.camera}</Text>
-              <Text style={styles.cameraSub}>{t.customer.cameraSub}</Text>
-            </View>
-          </PressableScale>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t.customer.gallery}
-            hitSlop={10}
-            onPress={() => searchByPhoto(true)}
-            style={styles.galleryBtn}>
-            <Icon name="image" size={20} color={colors.onAqua} />
-          </Pressable>
-        </View>
         <PressableScale
           accessibilityRole="button"
-          accessibilityLabel={voice.state === 'recording' ? t.customer.listening : t.customer.voice}
+          accessibilityLabel={t.customer.search}
+          accessibilityState={{ disabled: !query.trim() }}
+          onPress={() => run()}
+          style={styles.searchGo}>
+          <Icon name="search" size={22} color={colors.onPrimary} />
+        </PressableScale>
+      </View>
+
+      <View style={styles.shortcuts}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setPhotoMenu(true)}
+          style={({ pressed }) => [styles.shortcut, pressed && styles.pressed]}>
+          <Icon name="camera" size={20} />
+          <Text style={styles.shortcutText}>{t.customer.photoSearch}</Text>
+        </Pressable>
+        <View style={styles.shortcutDivider} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={recording ? t.customer.listening : t.customer.voiceSearch}
           accessibilityState={{ busy: voice.state === 'working' }}
           onPress={startVoice}
-          style={[styles.voiceCard, voice.state === 'recording' && styles.voiceCardOn]}>
+          style={({ pressed }) => [styles.shortcut, pressed && styles.pressed]}>
           {voice.state === 'working' ? (
-            <ActivityIndicator color={colors.aqua} />
+            <ActivityIndicator color={colors.text} />
           ) : (
-            <Icon name="mic" size={28} color={voice.state === 'recording' ? colors.onAqua : colors.aqua} />
+            <View style={recording ? styles.recDot : undefined}>
+              <Icon name="mic" size={20} color={recording ? colors.onPrimary : colors.text} />
+            </View>
           )}
-          <Text style={[styles.voiceLabel, voice.state === 'recording' && { color: colors.onAqua }]}>
-            {voice.state === 'recording' ? t.customer.listening : t.customer.voice}
-          </Text>
-        </PressableScale>
+          <Text style={styles.shortcutText}>{recording ? t.customer.listening : t.customer.voiceSearch}</Text>
+        </Pressable>
       </View>
       {hint ? <Text style={styles.hint}>{hint}</Text> : null}
 
       {photoUri && (identifying || identified) ? (
         <View style={styles.identified}>
-          <Image source={{ uri: photoUri }} style={styles.thumb} accessibilityIgnoresInvertColors />
-          <View style={{ flex: 1, gap: 2 }}>
+          <Image source={{ uri: photoUri }} style={styles.thumbImg} accessibilityIgnoresInvertColors />
+          <View style={styles.flex1}>
             {identifying ? (
               <Text style={styles.muted}>{t.customer.identifying}</Text>
             ) : identified ? (
               <>
-                <Text style={styles.cardTitle} numberOfLines={2}>
+                <Text style={styles.rowTitle} numberOfLines={2}>
                   {identified.name}
                 </Text>
                 <Text style={styles.small}>{t.customer.recognition[confidenceLabel(identified.confidence)]}</Text>
               </>
             ) : null}
           </View>
-          {identifying ? <ActivityIndicator color={colors.aqua} /> : null}
+          {identifying ? <ActivityIndicator color={colors.text} /> : null}
         </View>
       ) : null}
 
+      <View style={styles.rule} />
+
       {busy ? (
         <View style={styles.state}>
-          <ActivityIndicator color={colors.aqua} />
+          <ActivityIndicator color={colors.text} />
           <Text style={styles.muted}>{t.customer.searching}</Text>
         </View>
       ) : outcome ? (
-        <Results outcome={outcome} onRetry={() => run()} />
+        <Results query={searched} outcome={outcome} onRetry={() => run()} onLegend={openLegend} />
       ) : (
-        <View style={styles.chips}>
-          {examples.map((ex) => (
-            <Pressable key={ex} onPress={() => run(ex)} style={styles.chip} accessibilityRole="button">
-              <Text style={styles.chipText}>{ex}</Text>
+        <View style={styles.examples}>
+          <Text style={styles.small}>{t.customer.exampleLabel}</Text>
+          {examples.slice(0, 3).map((ex) => (
+            <Pressable
+              key={ex}
+              onPress={() => run(ex)}
+              accessibilityRole="button"
+              style={({ pressed }) => [styles.exampleRow, pressed && styles.pressed]}>
+              <Text style={styles.example}>{ex}</Text>
             </Pressable>
           ))}
         </View>
       )}
+
+      <Sheet open={photoMenu} onClose={() => setPhotoMenu(false)}>
+        <Text style={styles.sheetTitle}>{t.customer.photoSearch}</Text>
+        <Button label={t.scan.takePhoto} onPress={() => searchByPhoto(false)} />
+        <Button label={t.scan.gallery} variant="secondary" onPress={() => searchByPhoto(true)} />
+      </Sheet>
+      <BadgeLegend open={legend} onClose={() => setLegend(false)} />
     </Screen>
   );
 }
 
-function Results({ outcome, onRetry }: { outcome: SearchOutcome; onRetry: () => void }) {
+function Results({
+  query,
+  outcome,
+  onRetry,
+  onLegend,
+}: {
+  query: string;
+  outcome: SearchOutcome;
+  onRetry: () => void;
+  onLegend: () => void;
+}) {
+  const [selected, setSelected] = useState<SearchResult | null>(null);
   if (outcome.kind === 'backend_pending') return <Notice>{t.customer.backendPending}</Notice>;
   if (outcome.kind === 'error')
     return (
-      <Pressable onPress={onRetry} accessibilityRole="button">
+      <View style={{ gap: space.md }}>
         <Notice tone="error">{t.auth.errors.generic}</Notice>
-      </Pressable>
+        <Button label={t.common.retry} variant="secondary" onPress={onRetry} />
+      </View>
     );
-  if (outcome.results.length === 0) return <Notice>{t.customer.noResults}</Notice>;
+  const hasDemo = outcome.results.some((r) => r.is_synthetic);
   return (
-    <View style={{ gap: space.md }}>
-      {outcome.results.map((r) => (
-        <ResultCard key={`${r.business_id}-${r.product_id ?? r.product_name}`} r={r} />
-      ))}
+    <View>
+      <Text style={styles.small}>{t.customer.resultsLabel}</Text>
+      <Text style={styles.query} numberOfLines={2}>
+        {query}
+      </Text>
+      <View style={styles.resultsMeta}>
+        {hasDemo ? <Text style={styles.small}>{t.customer.demo}</Text> : <View />}
+        <Pressable onPress={onLegend} accessibilityRole="button" hitSlop={10}>
+          <Text style={styles.link}>{t.legend.open}</Text>
+        </Pressable>
+      </View>
+      {outcome.results.length === 0 ? (
+        <Notice>{t.customer.noResults}</Notice>
+      ) : (
+        outcome.results.map((r) => (
+          <ResultRow key={`${r.business_id}-${r.product_id ?? r.product_name}`} r={r} onPress={() => setSelected(r)} />
+        ))
+      )}
+      <ResultSheet r={selected} onClose={() => setSelected(null)} />
     </View>
   );
 }
 
-function ResultCard({ r }: { r: SearchResult }) {
-  const status = availabilityStyle[r.availability_status] ?? availabilityStyle.ai_likely;
+function ShopThumb({ size }: { size: number }) {
+  // No verified shop photos yet: a plain store icon, never a stock photo passed off as the shop.
+  return (
+    <View style={[styles.thumb, { width: size, height: size }]}>
+      <Icon name="store" size={size * 0.4} color={colors.textMuted} />
+    </View>
+  );
+}
+
+function ResultRow({ r, onPress }: { r: SearchResult; onPress: () => void }) {
+  const meta = [r.distance_m != null ? t.customer.away(r.distance_m) : null, r.is_synthetic ? t.customer.demo : null]
+    .filter(Boolean)
+    .join(' · ');
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+      <ShopThumb size={60} />
+      <View style={styles.rowBody}>
+        {meta ? <Text style={styles.small}>{meta}</Text> : null}
+        <Text style={styles.rowTitle} numberOfLines={1}>
+          {r.business_name}
+        </Text>
+        <Text style={styles.rowProduct} numberOfLines={2}>
+          {r.product_name}
+          {r.price != null ? ` · ${t.customer.price(r.price, r.currency)}` : ''}
+        </Text>
+        <StatusLine r={r} />
+      </View>
+    </Pressable>
+  );
+}
+
+function StatusLine({ r }: { r: SearchResult }) {
+  return (
+    <View style={styles.statusLine}>
+      <AvailabilityBadge status={r.availability_status} />
+      {r.availability_status === 'ai_likely' ? (
+        <Text style={styles.small}>{t.customer.notVerified}</Text>
+      ) : r.last_verified_at ? (
+        <Text style={styles.small}>{t.customer.checkedAt(r.last_verified_at)}</Text>
+      ) : null}
+    </View>
+  );
+}
+
+function ResultSheet({ r, onClose }: { r: SearchResult | null; onClose: () => void }) {
+  return (
+    <Sheet open={!!r} onClose={onClose}>
+      {r ? <ResultDetails key={`${r.business_id}-${r.product_id ?? r.product_name}`} r={r} /> : null}
+    </Sheet>
+  );
+}
+
+function ResultDetails({ r }: { r: SearchResult }) {
   // Demand loop: only real shops can be asked; a verified result needs no question.
   const canAsk = !r.is_synthetic && r.availability_status !== 'verified_current' && !!r.search_event_id;
+  const canCall = !!r.business_phone && !r.is_synthetic;
   const [ask, setAsk] = useState<'idle' | 'busy' | 'sent' | 'closed' | 'error'>('idle');
+  const [soon, setSoon] = useState(false);
+
   const onAsk = async () => {
     if (ask === 'busy' || ask === 'sent') return;
     setAsk('busy');
     setAsk(await requestAvailability(r.search_event_id!, r.business_id));
   };
+
   return (
-    <View style={styles.card}>
-      <View style={styles.cardTop}>
-        <Text style={styles.cardTitle} numberOfLines={1}>
-          {r.business_name}
+    <>
+      <View style={styles.hero}>
+        <Icon name="store" size={44} color={colors.textMuted} />
+        {r.is_synthetic ? <Text style={[styles.small, styles.heroTag]}>{t.customer.demo}</Text> : null}
+      </View>
+      <View style={{ gap: space.xs }}>
+        {r.distance_m != null ? <Text style={styles.small}>{t.customer.away(r.distance_m)}</Text> : null}
+        <Text style={styles.sheetTitle}>{r.business_name}</Text>
+        <Text style={styles.rowProduct}>
+          {r.product_name}
+          {r.price != null ? ` · ${t.customer.price(r.price, r.currency)}` : ''}
         </Text>
-        {r.is_synthetic ? <Text style={styles.demo}>{t.customer.demo}</Text> : null}
-        {r.distance_m != null ? <Text style={styles.muted}>{t.customer.away(r.distance_m)}</Text> : null}
       </View>
-      <Text style={styles.cardProduct} numberOfLines={2}>
-        {r.product_name}
-        {r.price != null ? `  ·  ${t.customer.price(r.price, r.currency)}` : ''}
-      </Text>
-      <View style={styles.cardMeta}>
-        <View
-          style={[
-            styles.badge,
-            { borderColor: status.color },
-            status.solid && { backgroundColor: status.color },
-            r.availability_status === 'ai_likely' && styles.badgeDashed,
-          ]}>
-          <Text style={[styles.badgeText, { color: status.solid ? colors.onAqua : status.color }]}>
-            {t.availability[r.availability_status] ?? t.availability.ai_likely}
-          </Text>
+      <StatusLine r={r} />
+      {r.reason ? (
+        <View style={{ gap: 2 }}>
+          <Text style={styles.small}>{t.customer.why}</Text>
+          <Text style={styles.reason}>{r.reason}</Text>
         </View>
-        {r.availability_status === 'ai_likely' ? (
-          <Text style={styles.small}>{t.customer.notVerified}</Text>
-        ) : r.last_verified_at ? (
-          <Text style={styles.small}>{t.customer.checkedAt(r.last_verified_at)}</Text>
+      ) : null}
+
+      {r.business_lat != null && r.business_lng != null ? (
+        <Button
+          label={t.customer.directions}
+          onPress={() => openDirections(r.search_result_id, r.business_lat!, r.business_lng!, r.business_name)}
+        />
+      ) : null}
+      <View style={styles.sheetRow}>
+        {canCall ? (
+          <SheetAction
+            icon="phone"
+            label={t.customer.callShop}
+            onPress={() => {
+              logEvent('call_tapped');
+              callBusiness(r.search_result_id, r.business_phone!);
+            }}
+          />
         ) : null}
+        <SheetAction
+          icon="message"
+          label={t.customer.message}
+          onPress={() => {
+            logEvent('message_tapped');
+            setSoon(true);
+          }}
+        />
       </View>
-      {r.reason ? <Text style={styles.small}>{r.reason}</Text> : null}
-      <View style={styles.actions}>
-        {r.business_lat != null && r.business_lng != null ? (
-          <PressableScale
-            containerStyle={styles.flex1}
-            style={[styles.action, styles.actionPrimary]}
-            accessibilityRole="button"
-            onPress={() => openDirections(r.search_result_id, r.business_lat!, r.business_lng!, r.business_name)}>
-            <Icon name="pin" size={18} color={colors.onAqua} />
-            <Text style={[styles.actionText, { color: colors.onAqua }]}>{t.customer.directions}</Text>
-          </PressableScale>
-        ) : null}
-        {r.business_phone ? (
-          <PressableScale
-            containerStyle={styles.flex1}
-            style={styles.action}
-            accessibilityRole="button"
-            onPress={() => callBusiness(r.search_result_id, r.business_phone!)}>
-            <Text style={styles.actionText}>{t.customer.call}</Text>
-          </PressableScale>
-        ) : null}
-        {canAsk ? (
-          <PressableScale
-            containerStyle={styles.flex1}
-            style={[styles.action, ask === 'sent' && styles.actionDone]}
-            accessibilityRole="button"
-            accessibilityState={{ disabled: ask === 'sent', busy: ask === 'busy' }}
-            onPress={onAsk}>
-            {ask === 'busy' ? (
-              <ActivityIndicator color={colors.aqua} />
-            ) : (
-              <Text style={[styles.actionText, ask === 'sent' && { color: colors.aqua }]}>
-                {ask === 'sent' ? t.customer.asked : t.customer.ask}
-              </Text>
-            )}
-          </PressableScale>
-        ) : null}
-      </View>
+      {soon ? <Text style={styles.small}>{t.common.soon}</Text> : null}
+      {canAsk ? (
+        <Button
+          label={ask === 'sent' ? t.customer.asked : t.customer.ask}
+          variant="secondary"
+          loading={ask === 'busy'}
+          disabled={ask === 'sent'}
+          onPress={onAsk}
+        />
+      ) : null}
       {ask === 'closed' || ask === 'error' ? (
         <Text style={styles.small}>{ask === 'closed' ? t.customer.askClosed : t.auth.errors.generic}</Text>
       ) : null}
-    </View>
+    </>
+  );
+}
+
+function SheetAction({ icon, label, onPress }: { icon: 'phone' | 'message'; label: string; onPress: () => void }) {
+  return (
+    <PressableScale containerStyle={styles.flex1} style={styles.sheetAction} accessibilityRole="button" onPress={onPress}>
+      <Icon name={icon} size={19} />
+      <Text style={styles.shortcutText}>{label}</Text>
+    </PressableScale>
   );
 }
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  title: { ...type.display, color: colors.text, marginTop: space.lg },
+  headerActions: { flexDirection: 'row', gap: space.sm },
+  title: { ...type.display, color: colors.text, marginTop: space.md },
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.md,
-    minHeight: 64,
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    paddingLeft: space.lg,
-    paddingRight: space.sm,
-  },
-  searchBoxFocused: { borderColor: colors.aqua },
-  searchInput: { flex: 1, minHeight: 56, color: colors.text, ...type.body, fontSize: 17 },
-  searchGo: {
-    width: 46,
-    height: 46,
-    borderRadius: radius.md,
-    backgroundColor: colors.aqua,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  modes: { flexDirection: 'row', gap: space.md },
-  flex1: { flex: 1 },
-  cameraCard: {
-    minHeight: 132,
-    padding: space.lg,
-    borderRadius: radius.lg,
-    backgroundColor: colors.aqua,
-    justifyContent: 'space-between',
-  },
-  galleryBtn: {
-    position: 'absolute',
-    top: space.lg,
-    right: space.lg,
-    width: 36,
-    height: 36,
-    borderRadius: radius.sm,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(4,17,37,0.12)',
-  },
-  identified: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.md,
-    padding: space.md,
-    borderRadius: radius.lg,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  thumb: { width: 56, height: 56, borderRadius: radius.md, backgroundColor: colors.surfaceHigh },
-  cameraIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: radius.md,
+    gap: space.sm,
+    minHeight: 60,
     backgroundColor: colors.bg,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.controlBorder,
+    paddingLeft: space.lg,
+    paddingRight: 6,
+  },
+  searchBoxFocused: { borderColor: colors.text },
+  searchInput: { flex: 1, minHeight: 52, color: colors.text, ...type.body, fontSize: 17 },
+  searchGo: {
+    width: touch,
+    height: touch,
+    borderRadius: radius.sm,
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  cameraLabel: { fontFamily: fonts.bold, fontSize: 18, lineHeight: 24, color: colors.onAqua },
-  cameraSub: { ...type.small, color: colors.onAqua, opacity: 0.7 },
-  voiceCard: {
-    width: 104,
-    minHeight: 132,
-    borderRadius: radius.lg,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
+  shortcuts: { flexDirection: 'row', alignItems: 'stretch' },
+  shortcut: {
+    flex: 1,
+    minHeight: touch,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: space.sm,
   },
-  voiceCardOn: { backgroundColor: colors.aqua, borderColor: colors.aqua },
-  voiceLabel: { ...type.label, color: colors.text },
-  hint: { ...type.small, color: colors.textMuted, textAlign: 'center' },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.sm },
-  chip: {
-    paddingHorizontal: space.lg,
-    paddingVertical: space.sm + 2,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.border,
+  shortcutDivider: { width: 1, backgroundColor: colors.border, marginVertical: space.xs },
+  shortcutText: { ...type.label, color: colors.text },
+  recDot: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: colors.dangerFill,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  chipText: { ...type.label, color: colors.textMuted },
+  pressed: { opacity: 0.6 },
+  flex1: { flex: 1 },
+  hint: { ...type.small, color: colors.textMuted, textAlign: 'center' },
+  rule: { height: 1, backgroundColor: colors.border },
+  identified: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  thumbImg: { width: 56, height: 56, borderRadius: radius.sm, backgroundColor: colors.surface },
+  examples: { gap: space.xs },
+  exampleRow: { minHeight: touch, justifyContent: 'center' },
+  example: { ...type.bodyStrong, color: colors.text },
   state: { alignItems: 'center', gap: space.md, paddingVertical: space.xl },
   muted: { ...type.label, color: colors.textMuted },
   small: { ...type.small, color: colors.textMuted },
-  card: {
-    padding: space.lg,
-    gap: space.sm,
-    borderRadius: radius.lg,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  cardTop: { flexDirection: 'row', justifyContent: 'space-between', gap: space.md },
-  cardTitle: { ...type.bodyStrong, color: colors.text, flex: 1 },
-  cardProduct: { ...type.body, color: colors.textMuted },
-  cardMeta: { flexDirection: 'row', alignItems: 'center', gap: space.md, flexWrap: 'wrap' },
-  badge: { borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: 3 },
-  badgeDashed: { borderStyle: 'dashed' },
-  demo: {
-    ...type.small,
-    fontSize: 11,
-    color: colors.textMuted,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.pill,
-    paddingHorizontal: space.sm,
-  },
-  actions: { flexDirection: 'row', gap: space.sm, marginTop: space.xs },
-  action: {
-    minHeight: 44,
+  link: { ...type.label, color: colors.text, textDecorationLine: 'underline' },
+  query: { ...type.display, color: colors.text, marginTop: 2 },
+  resultsMeta: {
     flexDirection: 'row',
-    gap: space.sm,
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingBottom: space.md,
+    marginTop: space.xs,
+  },
+  row: {
+    flexDirection: 'row',
+    gap: space.md,
+    paddingVertical: space.lg,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  thumb: { borderRadius: radius.sm, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  rowBody: { flex: 1, gap: 3 },
+  rowTitle: { ...type.bodyStrong, color: colors.text },
+  rowProduct: { ...type.body, color: colors.text },
+  statusLine: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap', marginTop: 2 },
+  hero: {
+    height: 150,
     borderRadius: radius.md,
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.surfaceHigh,
   },
-  actionPrimary: { backgroundColor: colors.aqua },
-  actionDone: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.aqua },
-  actionText: { ...type.label, color: colors.text },
-  badgeText: { ...type.label, fontSize: 12 },
+  heroTag: { position: 'absolute', left: space.md, bottom: space.sm },
+  sheetTitle: { ...type.title, color: colors.text },
+  reason: { ...type.body, color: colors.text },
+  sheetRow: { flexDirection: 'row', gap: space.sm },
+  sheetAction: {
+    minHeight: touch + 4,
+    flexDirection: 'row',
+    gap: space.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.controlBorder,
+  },
 });

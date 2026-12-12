@@ -60,9 +60,9 @@ export function Button({ label, onPress, variant = 'primary', loading, disabled,
         style,
       ]}>
       {loading ? (
-        <ActivityIndicator color={variant === 'primary' ? colors.onAqua : colors.text} />
+        <ActivityIndicator color={variant === 'primary' ? colors.onPrimary : colors.text} />
       ) : (
-        <Text style={[styles.buttonLabel, variant === 'primary' ? styles.labelOnAqua : styles.labelOnDark]}>
+        <Text style={[styles.buttonLabel, variant === 'primary' ? styles.labelOnPrimary : styles.labelOnDark]}>
           {label}
         </Text>
       )}
@@ -76,7 +76,7 @@ export function Field({ label, error, ...input }: TextInputProps & { label: stri
       <Text style={styles.fieldLabel}>{label}</Text>
       <TextInput
         placeholderTextColor={colors.textFaint}
-        selectionColor={colors.aqua}
+        selectionColor={colors.primary}
         accessibilityLabel={label}
         style={[styles.input, error ? styles.inputError : null]}
         {...input}
@@ -101,18 +101,18 @@ export const styles = StyleSheet.create({
   // Phone-width column; keeps tablets and web readable.
   scroll: { flexGrow: 1, padding: space.xl, gap: space.lg, width: '100%', maxWidth: 520, alignSelf: 'center' },
   button: {
-    minHeight: 56,
+    minHeight: 52,
     borderRadius: radius.md,
     paddingHorizontal: space.xl,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  buttonPrimary: { backgroundColor: colors.aqua },
-  buttonSecondary: { backgroundColor: colors.surfaceHigh, borderWidth: 1, borderColor: colors.border },
+  buttonPrimary: { backgroundColor: colors.primary },
+  buttonSecondary: { backgroundColor: colors.surfaceHigh, borderWidth: 1, borderColor: colors.controlBorder },
   buttonGhost: { backgroundColor: 'transparent' },
   inactive: { opacity: 0.5 },
   buttonLabel: { ...type.bodyStrong },
-  labelOnAqua: { color: colors.onAqua },
+  labelOnPrimary: { color: colors.onPrimary },
   labelOnDark: { color: colors.text },
   field: { gap: space.sm },
   fieldLabel: { ...type.label, color: colors.textMuted },
@@ -120,9 +120,9 @@ export const styles = StyleSheet.create({
     minHeight: 52,
     borderRadius: radius.md,
     paddingHorizontal: space.lg,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.bg,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.controlBorder,
     color: colors.text,
     ...type.body,
   },
@@ -132,9 +132,7 @@ export const styles = StyleSheet.create({
     padding: space.lg,
     borderRadius: radius.md,
     backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
   },
-  noticeError: { borderColor: colors.danger },
+  noticeError: { borderWidth: 1, borderColor: colors.danger },
   noticeText: { ...type.body, color: colors.text },
 });

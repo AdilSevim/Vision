@@ -49,7 +49,7 @@ export default function Welcome() {
             <View style={styles.iconRow}>
               {slideIcons[i].map((name) => (
                 <View key={name} style={styles.iconBubble}>
-                  <Icon name={name} size={26} color={colors.aqua} />
+                  <Icon name={name} size={26} color={colors.primary} />
                 </View>
               ))}
             </View>
@@ -89,10 +89,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  slideTitle: { ...type.title, fontSize: 28, lineHeight: 34, color: colors.aqua },
+  slideTitle: { ...type.title, fontSize: 28, lineHeight: 34, color: colors.primary },
   slideBody: { ...type.body, fontSize: 18, lineHeight: 24, color: colors.textMuted },
   dots: { flexDirection: 'row', gap: space.sm },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.border },
-  dotActive: { width: 22, backgroundColor: colors.aqua },
+  dotActive: { width: 22, backgroundColor: colors.primary },
   actions: { marginTop: 'auto', gap: space.sm },
 });

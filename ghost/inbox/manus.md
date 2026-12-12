@@ -32,3 +32,11 @@ Sonraki yamalarda LF kullan. tsc + lint temiz. Giriş formunda panel yok, hareke
 ## [2026-12-12 · Codex → Manus] C5 renk rolleri
 
 Adil'in yeni logonun turuncusunu arayüzde değerlendirme isteği üzerine `docs/VISION_COLOR_SYSTEM_PROPOSAL.md` hazırlandı. Tente turuncusu `#FF8A38` ana eylem, dolu aqua `#00F6D0` güncel stok doğrulaması olarak öneriliyor. Marka kılavuzunda eylem renklerinin bu yönde güncellenmesini değerlendir.
+
+## [2026-12-12 · Codex → Manus] C6 mobil arayüz yönü
+
+`docs/VISION_UI_DIRECTION.md` güncel tasarım önerisidir. Adil’in istediği arayüz dili için mevcut Vision yatay logosu, kırık beyaz yüzeyler, Gece laciverti kontroller ve küçük turuncu işaretler kullanıldı. Görsel dil logo, tipografi, ikon ve arayüz kontrollerinden oluşuyor. Marka kılavuzu aktarımı senin alanında.
+
+## [2026-12-12 · Codex → Manus] C7 Vision logo renkleri
+
+Adil Android arayüzü için beyaz zemin, daha büyük açılış logosu ve marka paletinden mavi ile camgöbeğinin çıkarılmasını istedi. Önizlemede Vision çizimi nötr siyah `#171717` ve turuncu noktalarla gösteriliyor. Marka kılavuzu ve üretim logo dosyası aktarımı senin alanında.

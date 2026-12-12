@@ -6,7 +6,7 @@ import { useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { VisionIdentityMark } from '@/components/vision-identity';
+import { VisionIdentityMark, VisionWordmark } from '@/components/vision-identity';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { AuthProvider, useAuth } from '@/providers/auth';
 import { colors } from '@/theme';
@@ -15,7 +15,7 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 
 const navTheme = {
   ...DarkTheme,
-  colors: { ...DarkTheme.colors, background: colors.bg, card: colors.bg, primary: colors.aqua, text: colors.text },
+  colors: { ...DarkTheme.colors, background: colors.bg, card: colors.bg, primary: colors.primary, text: colors.text },
 };
 
 export default function RootLayout() {
@@ -32,7 +32,7 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ThemeProvider value={navTheme}>
         <AuthProvider>
-          <StatusBar style="light" />
+          <StatusBar style="dark" />
           <Routes />
           <LaunchHold fontsReady={fontsReady} />
         </AuthProvider>
@@ -82,6 +82,7 @@ function Routes() {
       </Stack.Protected>
       <Stack.Protected guard={signedIn && role === 'customer'}>
         <Stack.Screen name="search" />
+        <Stack.Screen name="asked" options={{ animation: 'slide_from_right' }} />
       </Stack.Protected>
       <Stack.Protected guard={signedIn && role === 'merchant'}>
         <Stack.Screen name="business" />
@@ -91,6 +92,7 @@ function Routes() {
       </Stack.Protected>
       <Stack.Protected guard={signedIn}>
         <Stack.Screen name="account" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+        <Stack.Screen name="help" options={{ animation: 'slide_from_right' }} />
       </Stack.Protected>
     </Stack>
   );
@@ -107,7 +109,11 @@ function LaunchHold({ fontsReady }: { fontsReady: boolean }) {
   if (ready && fontsReady) return null;
   return (
     <View style={styles.overlay} testID="vision-launch" accessibilityViewIsModal>
-      <VisionIdentityMark size={112} animate />
+      {/* 248 dp lockup, matching the native splash (docs/VISION_UI_DIRECTION.md). */}
+      <View style={styles.lockup}>
+        <VisionIdentityMark size={64} animate />
+        <VisionWordmark width={172} />
+      </View>
     </View>
   );
 }
@@ -119,4 +125,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  lockup: { flexDirection: 'row', alignItems: 'center', gap: 12 },
 });

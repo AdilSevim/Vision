@@ -65,7 +65,7 @@ export default function SignUp() {
               accessibilityState={{ selected }}
               onPress={() => setRole(r.value)}
               style={[styles.role, selected && styles.roleSelected]}>
-              <Icon name={r.icon} size={28} color={selected ? colors.aqua : colors.textMuted} />
+              <Icon name={r.icon} size={28} color={selected ? colors.primary : colors.textMuted} />
               <Text style={[styles.roleLabel, selected && styles.roleLabelSelected]}>{r.label}</Text>
             </Pressable>
           );
@@ -123,7 +123,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: colors.border,
   },
-  roleSelected: { borderColor: colors.aqua, backgroundColor: colors.surfaceHigh },
+  roleSelected: { borderColor: colors.primary, backgroundColor: colors.surfaceHigh },
   roleLabel: { ...type.bodyStrong, color: colors.textMuted },
   roleLabelSelected: { color: colors.text },
 });
