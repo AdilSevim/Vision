@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, AppState, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, AppState, Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { FeedbackCard } from '@/components/feedback-card';
 import { Icon, IconButton } from '@/components/icon';
@@ -8,6 +8,7 @@ import { PressableScale } from '@/components/pressable-scale';
 import { Notice, Screen } from '@/components/ui';
 import { VisionIdentityMark } from '@/components/vision-identity';
 import { t } from '@/i18n';
+import { confidenceLabel, identifyProduct, pickPhoto, type IdentifiedProduct } from '@/lib/identify';
 import { getCoords } from '@/lib/location';
 import { searchLocalProducts, type SearchOutcome, type SearchResult } from '@/lib/search';
 import { callBusiness, getFeedbackPrompts, openDirections, type FeedbackPrompt } from '@/lib/visits';
@@ -49,6 +50,32 @@ export default function Search() {
   };
 
   const soon = () => setHint(t.customer.comingSoon);
+
+  // Photo search: identify the product first, then search for it (spec §4).
+  const [photoUri, setPhotoUri] = useState<string | null>(null);
+  const [identifying, setIdentifying] = useState(false);
+  const [identified, setIdentified] = useState<IdentifiedProduct | null>(null);
+
+  const searchByPhoto = async (fromLibrary: boolean) => {
+    if (busy || identifying) return;
+    const photo = await pickPhoto(fromLibrary).catch(() => null);
+    if (!photo) return;
+    setHint(null);
+    setOutcome(null);
+    setIdentified(null);
+    setPhotoUri(photo.uri);
+    setIdentifying(true);
+    const res = await identifyProduct({ mode: 'search', photo });
+    setIdentifying(false);
+    if (res.kind === 'pending') return setHint(t.customer.photoPending);
+    if (res.kind === 'too_large') return setHint(t.customer.photoTooLarge);
+    if (res.kind === 'error') return setHint(t.auth.errors.generic);
+    const top = res.result.products[0];
+    if (!top) return setHint(res.result.clarification ?? t.customer.photoNoMatch);
+    setIdentified(top);
+    if (res.result.clarification) setHint(res.result.clarification);
+    run(top.name);
+  };
 
   return (
     <Screen>
@@ -97,11 +124,21 @@ export default function Search() {
         <PressableScale
           accessibilityRole="button"
           accessibilityLabel={t.customer.camera}
-          onPress={soon}
+          onPress={() => searchByPhoto(false)}
           containerStyle={styles.flex1}
           style={styles.cameraCard}>
-          <View style={styles.cameraIcon}>
-            <Icon name="camera" size={26} color={colors.aqua} />
+          <View style={styles.cameraTop}>
+            <View style={styles.cameraIcon}>
+              <Icon name="camera" size={26} color={colors.aqua} />
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t.customer.gallery}
+              hitSlop={10}
+              onPress={() => searchByPhoto(true)}
+              style={styles.galleryBtn}>
+              <Icon name="image" size={20} color={colors.onAqua} />
+            </Pressable>
           </View>
           <View>
             <Text style={styles.cameraLabel}>{t.customer.camera}</Text>
@@ -118,6 +155,25 @@ export default function Search() {
         </PressableScale>
       </View>
       {hint ? <Text style={styles.hint}>{hint}</Text> : null}
+
+      {photoUri && (identifying || identified) ? (
+        <View style={styles.identified}>
+          <Image source={{ uri: photoUri }} style={styles.thumb} accessibilityIgnoresInvertColors />
+          <View style={{ flex: 1, gap: 2 }}>
+            {identifying ? (
+              <Text style={styles.muted}>{t.customer.identifying}</Text>
+            ) : identified ? (
+              <>
+                <Text style={styles.cardTitle} numberOfLines={2}>
+                  {identified.name}
+                </Text>
+                <Text style={styles.small}>{t.customer.recognition[confidenceLabel(identified.confidence)]}</Text>
+              </>
+            ) : null}
+          </View>
+          {identifying ? <ActivityIndicator color={colors.aqua} /> : null}
+        </View>
+      ) : null}
 
       {busy ? (
         <View style={styles.state}>
@@ -250,6 +306,26 @@ const styles = StyleSheet.create({
     backgroundColor: colors.aqua,
     justifyContent: 'space-between',
   },
+  cameraTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
+  galleryBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: radius.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(4,17,37,0.12)',
+  },
+  identified: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    padding: space.md,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  thumb: { width: 56, height: 56, borderRadius: radius.md, backgroundColor: colors.surfaceHigh },
   cameraIcon: {
     width: 48,
     height: 48,

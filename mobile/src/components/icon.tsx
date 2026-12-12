@@ -38,6 +38,13 @@ const shapes = {
     </>
   ),
   arrow: <Path d="M5 12h14M13 6l6 6-6 6" />,
+  image: (
+    <>
+      <Rect x={3} y={5} width={18} height={14} rx={2} />
+      <Circle cx={9} cy={10} r={1.6} />
+      <Path d="M21 16l-5-5-8 8" />
+    </>
+  ),
 } as const;
 
 export type IconName = keyof typeof shapes;

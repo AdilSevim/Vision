@@ -40,6 +40,13 @@
         {
           "locationWhenInUsePermission": "Yakınındaki dükkânları gösterebilmek için konumunu kullanırız."
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Aradığın ürünü fotoğrafla tanımak için kamerayı kullanırız.",
+          "photosPermission": "Galeriden seçtiğin ürün fotoğrafını tanımak için kullanırız."
+        }
       ]
     ],
     "experiments": {

@@ -13,7 +13,8 @@ Kurallar: `ghost/ANAYASA.md`. Bitirince tek satırla ne yaptığını ve nasıl 
 | A4 | Ziyaret sonrası "Buldun mu? 1/0" akışı | 🧪 | `get_my_feedback_prompts`, `submit_visit_feedback`; uygulamaya dönünce sorar. tsc+lint temiz |
 | A5 | Esnaf dükkân kurulumu (kısa form + konum) | 🧪 | `upsert_my_business`, `get_my_business`; web önizlemede görüldü |
 | A6 | Esnaf talep kutusu: tek dokunuşla Var / Yok / Satmıyorum | 🧪 | `get_my_requests`, `respond_to_product_request`; ana ekranda 14 günlük değer satırı (`get_my_business_value`) |
-| A7 | Fotoğrafla arama ve fotoğrafla ürün ekleme | ⏳ | C2 `identify-product`, `add_inventory_from_scan` |
+| A7 | Müşteri: fotoğrafla arama (kamera + galeri → tanı → ara) | 🧪 | C2 `identify-product` gelince test edilecek. Tanıma güveni kelimeyle gösteriliyor, stoktan ayrı |
+| A7b | Esnaf: fotoğrafla ürün ekleme (raf → ürün listesi → onay → kayıt) | ⏳ | C2 + `add_inventory_from_scan` |
 | A8 | Sesle arama / sesle ekleme | ⏳ | A7'den sonra |
 
 ## Codex (`supabase/`)

@@ -51,6 +51,13 @@ export const tr = {
     searchTitle: 'Ne arıyorsun?',
     camera: 'Fotoğrafla bul',
     cameraSub: 'Çek, tanıyalım.',
+    gallery: 'Galeriden seç',
+    identifying: 'Tanınıyor…',
+    photoPending: 'Fotoğrafla tanıma henüz açılmadı.',
+    photoTooLarge: 'Fotoğraf çok büyük. Biraz uzaktan çek.',
+    photoNoMatch: 'Ürünü tanıyamadık. Adını yazmayı dene.',
+    // Recognition confidence: words, never a percentage. Not a stock signal.
+    recognition: { high: 'Tanıma: güçlü', medium: 'Tanıma: orta', low: 'Tanıma: zayıf', unknown: 'Tanıma: belirsiz' },
     voice: 'Sesle',
     search: 'Ara',
     // Rotate through the search field placeholder; also offered as one-tap chips.
