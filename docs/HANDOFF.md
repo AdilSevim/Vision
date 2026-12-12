@@ -3,6 +3,55 @@
 > Token biterse ya da başka bir ajan devralırsa buradan devam edilir.
 > Her oturum sonunda güncelle. En yeni bilgi en üstte.
 
+## Durum: 2026-12-12 · Oturum 4b (Claude), commit `8e4b07ba`
+
+- **Tam yerel Supabase ile uçtan uca test edildi.**
+  - Ortam: Supabase CLI, scratch klasöründe, portlar 553xx. 54321–54324'ü kullanıcının başka projesi `farbius-identity-local` tutuyor, **ona dokunma**.
+  - Gerçek storage üzerinde 0001–0009 + seed + `verify.sql` geçti.
+  - 3 Edge Function gateway + kullanıcı JWT'siyle, canlı OpenAI'a karşı çalıştı (1,2–2,6 sn).
+  - Tarayıcıda: kayıt, giriş ve çıkış yönlendirmesi; esnaf ana ekranı; tarama ekranları; müşteri araması. Arama, esnafın AI ile eklediği ürünü "Doğrulandı · 180 ₺" ile 1. sırada gösteriyor.
+- **Düzeltilen mobil hatalar:**
+  - Kayıt/giriş/çıkıştan sonra boş ekran kalıyordu. Guard değişince router "/"e düşüyor; `_layout.tsx` artık kimlik değişince ve "/"de kalındığında `router.replace(home)` yapıyor.
+  - İzin sorusu cevaplanmazsa konum aramayı bloke ediyordu. Artık en fazla 10 sn bekliyor, sonra konumsuz arıyor.
+  - Web'de iç içe button vardı (galeri düğmesi kamera kartının içindeydi).
+  - Fiyat "TRY" yerine "₺" gösteriliyor.
+- **Not:** `CI=1 npx expo start` dosya izlemeyi kapatır. Değişiklik görünmüyorsa nedeni budur.
+- **Codex C4 çalışıyor:** model kodu sıralaması. "6204 rulman" aramasında 608ZZ, 6204'ün önüne geçiyor.
+- **Kullanıcıya soruldu:** İmece'deki "call" özelliği nasıl çalışıyordu? `imeje/` klasörü yalnız landing page. Cevaba göre yakındaki dükkânlara toplu çağrı yapılabilir; mevcut `request_availability` altyapısının genişletilmesi.
+- **Test edilmedi:** gerçek telefonda kamera ve mikrofon; tarama onay ekranı görsel olarak (web'de dosya seçici otomatikleştirilemedi); "Var mı? Sor" butonu UI'da (SQL ile test edildi).
+
+## Durum: 2026-12-12 · Codex durum kontrolü
+
+- Güncel `supabase/tests/verify.sql` yerel `vision-pg` (Postgres 17.12) üzerinde geçti. «608ZZ rulman» için «stokta yok» yanıtı aynı dükkânı 1. sıradan 7. sıraya düşürdü. Müşteri talebi, esnaf yanıtı, envanter ve RLS kontrolleri geçti.
+- Güncel mobil çalışma kopyasında `npx tsc --noEmit` ve `npx expo lint` geçti. Mobil yapılandırma yerel Supabase'e işaret ediyor ve Auth sağlık uç noktası 200 döndürdü. Telefonda uçtan uca akış ve bu kontrolde canlı Supabase ortamı doğrulanmadı.
+- Müşterinin fotoğraf ve sesle arama, esnafın fotoğraf ve sesle ürün ekleme ekranları çalışma kopyasında mevcut. Üç Edge Function `deno check` kontrolünden geçti. Gerçek OpenAI istekleri ve cihazdaki kamera/mikrofon akışları bu kontrolde denenmedi.
+
+## Durum: 2026-12-12 · Oturum 4 (Claude)
+
+- **C1, gerçek Postgres'te doğrulandı.** Ortam: `supabase/postgres:17.12.0.006` Docker imajı, storage tabloları taklit edildi. 0001–0009, seed ve verify geçti. Uçtan uca SQL akışı da çalıştı:
+  - esnaf dükkân açar, taramayla ürün ekler;
+  - müşteri arar ve esnafın ürünü `verified_current` olarak 1. sırada çıkar;
+  - müşteri talep açar;
+  - esnaf talebi görür, "var" der;
+  - değer paneli sayar;
+  - "Buldun mu?" sorusu düşer.
+- **İki DB hatası bulundu, Codex'e verildi:**
+  - fonksiyon seviyesinde `set pg_trgm.*` → yetki hatası, `set_config` ile çözülüyor;
+  - `request_availability` esnafa kısıtlıydı, bu benim sözleşme hatamdı; müşteri açabilmeli.
+- **Yerel DB testi nasıl tekrarlanır:** konteyner `vision-pg`, betik `scratchpad/runall.sh` (oturuma özel). Kısaca: storage taklidini `supabase_admin` ile kur, migration'ları `postgres` ile sırayla çalıştır. Git Bash'te `MSYS_NO_PATHCONV=1` şart. Bu imajdaki `auth.uid()` `request.jwt.claim.sub` okuyor.
+- **OpenAI:** anahtar yalnızca gitignore'lu `supabase/functions/.env` içinde. **Asla commit'leme.** Modeller: görsel/metin `gpt-5.4-mini`, ses `whisper-1`.
+- **Codex C2/C3 çalışıyor:** `identify-product`, `extract-offer`, `transcribe` (Whisper) Edge Function'ları.
+- **Mobil (🧪 Edge Function bekliyor):**
+  - sesle arama: `lib/voice.ts`, expo-audio HIGH_QUALITY m4a; Android LOW_QUALITY AMR olduğu için Whisper reddeder;
+  - müşteri sonuç kartında "Var mı? Sor": yalnız gerçek dükkân ve doğrulanmamış sonuç için;
+  - esnaf `scan.tsx`: fotoğraf/ses → tanı → seç, düzelt, adet/fiyat → "Rafa ekle" → `add_inventory_from_scan`;
+  - Dükkânım: konum yoksa adresten geocode, o da yoksa açık hata (DB konumsuz dükkânı reddeder).
+
+## Durum: 2026-12-12 · C1 (Codex)
+
+- 0002–0009, 11 mobil RPC, RLS, 10 dükkân / 42 ürünlük OSTİM seed’i ve `supabase/tests/verify.sql` hazır. Statik sözleşme ve seed kontrolleri, mobil TypeScript ve Expo lint geçti. Gerçek Postgres üzerinde doğrulanmadı. C1 için boş yerel Supabase ortamında `docs/DATABASE.md` içindeki SQL testi çalıştırılacak. Git stage, .git/index.lock yazma izni olmadığı için başarısız oldu.
+- **Açık soru:** Kutu önceliğine göre `request_availability` esnaf profiliyle sınırlı. Müşteri ekranından talep göndermek için rol sözleşmesi netleşmeli. C2, C1 doğrulamasından sonra.
+
 ## Durum: 2026-12-12 · Marka teslimi (Manus)
 
 - **Viji bannerı:** `brand/motion/vision-viji-banner.gif` ve `.svg` (1280 × 480). Onaylı 650 ms logo açılışından sonra işaret sola yerleşir, sağda “Viji” harf harf görünür. Tek oynatım; hareketi azaltma tercihinde SVG doğrudan son kareyi gösterir. Banner ayrı bir sunum görselidir; önceki açılış ve mobil kod değişmedi.
