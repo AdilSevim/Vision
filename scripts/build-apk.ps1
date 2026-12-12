@@ -1,0 +1,26 @@
+# Vision APK (Android, arm64). Usage, from the repo root in PowerShell:
+#   .\scripts\build-apk.ps1 -SupabaseUrl https://XXXX.supabase.co -AnonKey eyJ...
+# Output: Desktop\Vision.apk  (install on the phones: copy the file, open it, allow "unknown sources").
+# Builds in C:\vb because the OneDrive path is longer than Windows' 260-char limit for the C++ build.
+param([Parameter(Mandatory)][string]$SupabaseUrl, [Parameter(Mandatory)][string]$AnonKey)
+$ErrorActionPreference = 'Stop'
+$src = Join-Path $PSScriptRoot '..\mobile' | Resolve-Path
+$dst = 'C:\vb\mobile'
+robocopy $src $dst /MIR /NFL /NDL /NJH /NJS /XD .cxx .gradle build .expo /XF .env.local | Out-Null
+if ($LASTEXITCODE -ge 8) { throw "robocopy failed ($LASTEXITCODE)" }
+$env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+# Process env wins over .env files: the APK talks to the cloud project, never to localhost.
+$env:EXPO_PUBLIC_SUPABASE_URL = $SupabaseUrl
+$env:EXPO_PUBLIC_SUPABASE_ANON_KEY = $AnonKey
+$env:NODE_ENV = 'production'
+Push-Location $dst
+if (-not (Test-Path android)) { npx expo prebuild -p android --no-install }
+Push-Location android
+.\gradlew.bat assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a
+$code = $LASTEXITCODE
+Pop-Location; Pop-Location
+if ($code -ne 0) { throw "Gradle failed ($code)" }
+$apk = "$dst\android\app\build\outputs\apk\release\app-release.apk"
+Copy-Item $apk "$([Environment]::GetFolderPath('Desktop'))\Vision.apk" -Force
+Write-Host "OK: Desktop\Vision.apk"

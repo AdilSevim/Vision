@@ -1,6 +1,7 @@
 # Vision: rules for every AI agent (Claude, ChatGPT/Codex, others)
 
 **Start here, in this order:**
+0. `DEVAM.md`: what's left before the deadline, with ready-to-run scripts. Read this first if you are taking over.
 1. `ghost/ANAYASA.md`: the binding constitution (ownership, git rules, definition of done). It wins over anything else.
 2. `ghost/BOARD.md`: task board. Claim a task before touching files.
 3. `ghost/inbox/<you>.md`: messages for you (`claude`, `codex`, `manus`).
