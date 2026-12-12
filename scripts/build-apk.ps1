@@ -3,7 +3,8 @@
 # Output: Desktop\Vision.apk  (install on the phones: copy the file, open it, allow "unknown sources").
 # Builds in C:\vb because the OneDrive path is longer than Windows' 260-char limit for the C++ build.
 param([Parameter(Mandatory)][string]$SupabaseUrl, [Parameter(Mandatory)][string]$AnonKey)
-$ErrorActionPreference = 'Stop'
+# Windows PowerShell 5.1 treats native stderr (Gradle warnings) as errors under 'Stop': check exit codes instead.
+$ErrorActionPreference = 'Continue'
 $src = Join-Path $PSScriptRoot '..\mobile' | Resolve-Path
 $dst = 'C:\vb\mobile'
 robocopy $src $dst /MIR /NFL /NDL /NJH /NJS /XD .cxx .gradle build .expo /XF .env.local | Out-Null
@@ -15,7 +16,7 @@ $env:EXPO_PUBLIC_SUPABASE_URL = $SupabaseUrl
 $env:EXPO_PUBLIC_SUPABASE_ANON_KEY = $AnonKey
 $env:NODE_ENV = 'production'
 Push-Location $dst
-if (-not (Test-Path android)) { npx expo prebuild -p android --no-install }
+if (-not (Test-Path android)) { npx expo prebuild -p android --no-install; if ($LASTEXITCODE -ne 0) { Pop-Location; throw 'prebuild failed' } }
 Push-Location android
 .\gradlew.bat assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a
 $code = $LASTEXITCODE
