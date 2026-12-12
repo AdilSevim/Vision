@@ -7,7 +7,8 @@ param([Parameter(Mandatory)][string]$SupabaseUrl, [Parameter(Mandatory)][string]
 $ErrorActionPreference = 'Continue'
 $src = Join-Path $PSScriptRoot '..\mobile' | Resolve-Path
 $dst = 'C:\vb\mobile'
-robocopy $src $dst /MIR /NFL /NDL /NJH /NJS /XD .cxx .gradle build .expo /XF .env.local | Out-Null
+# Exclude only Android outputs: node_modules packages ship compiled code in folders named 'build'.
+robocopy $src $dst /MIR /NFL /NDL /NJH /NJS /XD .cxx .expo "$src\android\build" "$src\android\app\build" "$src\android\.gradle" /XF .env.local | Out-Null
 if ($LASTEXITCODE -ge 8) { throw "robocopy failed ($LASTEXITCODE)" }
 $env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'
 $env:Path = "$env:JAVA_HOME\bin;$env:Path"
