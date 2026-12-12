@@ -10,6 +10,19 @@ Son güncelleme: 2026-12-12 08:40 · Teslim: **16:00** · Repo: github.com/AdilS
 - AI: `supabase/functions/` (identify-product, extract-offer, transcribe). OpenAI anahtarı **yalnız**
   `supabase/functions/.env` içinde (gitignore'da). Asla commit'leme, sohbete yapıştırma.
 
+## 2026-12-12 ~15:55: BULUT HAZIR (Claude)
+
+- Supabase projesi **Vision**, ref `uvwkhsmpvyvdnewuavuc`, URL `https://uvwkhsmpvyvdnewuavuc.supabase.co` (ChatHkn org, Frankfurt, ücretsiz).
+  Yer açmak için «Kariyer zirve» projesi Adil'in onayıyla **duraklatıldı** (veri duruyor, panelden Restore).
+- Şema 0001–0014 + seed MCP ile yüklendi. 0010/0011'in ara arama fonksiyonu atlandı, son hali (0014) yüklendi;
+  sonuç aynı. Bulutta test: «6204 rulman» ve «M8 cıvata» ilk sırada doğru ürün.
+- Edge Function'lar yüklendi: identify-product, extract-offer, transcribe (verify_jwt açık).
+- APK bu URL ve anon anahtarla derleniyor: `.\scripts\build-apk.ps1 -SupabaseUrl https://uvwkhsmpvyvdnewuavuc.supabase.co -AnonKey <anon>`
+  (anon: Supabase > Project Settings > API). Çıktı Masaüstü\Vision.apk.
+- **Adil'in 2 dakikalık işi (panelde):**
+  1. Edge Functions > Secrets: `OPENAI_API_KEY` ekle (değer `supabase/functions/.env` içinde). Olmadan foto/ses tanıma «Yapay zekâ servisi hazır değil» der; yazıyla arama çalışır.
+  2. Authentication > Sign In / Providers > Email: **Confirm email kapalı**.
+
 ## Kalan 3 adım (sırayla)
 
 ### 1. Bulut Supabase (Adil, 5 dk)
