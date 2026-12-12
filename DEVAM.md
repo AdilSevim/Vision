@@ -28,7 +28,14 @@ Son güncelleme: 2026-12-12 08:40 · Teslim: **16:00** · Repo: github.com/AdilS
 ```
 Anon anahtar: Supabase > Project Settings > API > `anon public`. Çıktı: **Masaüstü\Vision.apk**.
 Telefona kopyala, aç, «bilinmeyen kaynaklara izin ver». İki telefona da kur.
-Derleme hata verirse: `C:\vb\mobile\android` klasörünü silip tekrar çalıştır. Hata metnini bir ajana ver.
+Derleme `C:\m`'de yapılır (C++ ara dosyaları `C:\t`). Windows'un 260 karakter yol sınırı yüzünden kısa tutuldu.
+`mobile/android` git'te yok (prebuild üretir). Elle iki yama var, prebuild yeniden çalışırsa tekrar ekle:
+`app/build.gradle` → `android {` altına `externalNativeBuild { cmake { buildStagingDirectory = file('C:/t') } }`;
+`app/src/main/AndroidManifest.xml` → `<application` içine `android:usesCleartextTraffic="true"` (yalnız http/yerel ağ sürümü için).
+Hata olursa hata metnini bir ajana ver.
+
+### 2b. Bulut yoksa: Wi-Fi APK
+Telefonlar PC ile aynı Wi-Fi'de, PC açık ve Docker çalışıyor olmalı. URL: `http://<PC Wi-Fi IP>:55321`, anahtar: `mobile/.env.local` içindeki anon.
 
 ### 3. Demo (iki telefon)
 - Telefon A: **esnaf** hesabı aç, «Dükkânını ekle» (konum izni ver), «Sesle ürün ekle»: «6204 rulman, 4 tane, 180 lira».

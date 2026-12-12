@@ -1,12 +1,12 @@
 # Vision APK (Android, arm64). Usage, from the repo root in PowerShell:
 #   .\scripts\build-apk.ps1 -SupabaseUrl https://XXXX.supabase.co -AnonKey eyJ...
 # Output: Desktop\Vision.apk  (install on the phones: copy the file, open it, allow "unknown sources").
-# Builds in C:\vb because the OneDrive path is longer than Windows' 260-char limit for the C++ build.
+# Builds in C:\m (C++ temp files in C:\t) because the OneDrive path is longer than Windows' 260-char limit for the C++ build.
 param([Parameter(Mandatory)][string]$SupabaseUrl, [Parameter(Mandatory)][string]$AnonKey)
 # Windows PowerShell 5.1 treats native stderr (Gradle warnings) as errors under 'Stop': check exit codes instead.
 $ErrorActionPreference = 'Continue'
 $src = Join-Path $PSScriptRoot '..\mobile' | Resolve-Path
-$dst = 'C:\vb\mobile'
+$dst = 'C:\m'  # short on purpose: C++ object paths repeat this root
 # Exclude only Android outputs: node_modules packages ship compiled code in folders named 'build'.
 robocopy $src $dst /MIR /NFL /NDL /NJH /NJS /XD .cxx .expo "$src\android\build" "$src\android\app\build" "$src\android\.gradle" /XF .env.local | Out-Null
 if ($LASTEXITCODE -ge 8) { throw "robocopy failed ($LASTEXITCODE)" }
