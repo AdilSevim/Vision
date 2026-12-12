@@ -93,6 +93,8 @@ function Routes() {
       <Stack.Protected guard={signedIn}>
         <Stack.Screen name="account" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
         <Stack.Screen name="help" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="messages" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="chat/[id]" options={{ animation: 'slide_from_right' }} />
       </Stack.Protected>
     </Stack>
   );

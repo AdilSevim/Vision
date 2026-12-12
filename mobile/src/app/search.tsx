@@ -12,6 +12,7 @@ import { Button, Notice, Screen } from '@/components/ui';
 import { VisionLockup } from '@/components/vision-identity';
 import { t } from '@/i18n';
 import { logEvent } from '@/lib/adoption';
+import { startConversation } from '@/lib/messages';
 import { confidenceLabel, identifyProduct, pickPhoto, type IdentifiedProduct } from '@/lib/identify';
 import { getCoords } from '@/lib/location';
 import { searchLocalProducts, type SearchOutcome, type SearchResult } from '@/lib/search';
@@ -113,6 +114,7 @@ export default function Search() {
         <VisionLockup height={26} />
         <View style={styles.headerActions}>
           <IconButton icon="list" label={t.asked.title} onPress={() => router.push('/asked')} />
+          <IconButton icon="message" label={t.messages.title} onPress={() => router.push('/messages')} />
           <IconButton icon="user" label="Hesap" onPress={() => router.push('/account')} />
         </View>
       </View>
@@ -330,17 +332,17 @@ function StatusLine({ r }: { r: SearchResult }) {
 function ResultSheet({ r, onClose }: { r: SearchResult | null; onClose: () => void }) {
   return (
     <Sheet open={!!r} onClose={onClose}>
-      {r ? <ResultDetails key={`${r.business_id}-${r.product_id ?? r.product_name}`} r={r} /> : null}
+      {r ? <ResultDetails key={`${r.business_id}-${r.product_id ?? r.product_name}`} r={r} onClose={onClose} /> : null}
     </Sheet>
   );
 }
 
-function ResultDetails({ r }: { r: SearchResult }) {
+function ResultDetails({ r, onClose }: { r: SearchResult; onClose: () => void }) {
   // Demand loop: only real shops can be asked; a verified result needs no question.
   const canAsk = !r.is_synthetic && r.availability_status !== 'verified_current' && !!r.search_event_id;
   const canCall = !!r.business_phone && !r.is_synthetic;
   const [ask, setAsk] = useState<'idle' | 'busy' | 'sent' | 'closed' | 'error'>('idle');
-  const [soon, setSoon] = useState(false);
+  const [msg, setMsg] = useState<'idle' | 'busy' | 'closed' | 'pending' | 'error'>('idle');
 
   const onAsk = async () => {
     if (ask === 'busy' || ask === 'sent') return;
@@ -390,13 +392,25 @@ function ResultDetails({ r }: { r: SearchResult }) {
         <SheetAction
           icon="message"
           label={t.customer.message}
-          onPress={() => {
+          onPress={async () => {
+            if (msg === 'busy') return;
             logEvent('message_tapped');
-            setSoon(true);
+            // Demo shops have no owner to answer: say so instead of opening a dead thread.
+            if (r.is_synthetic) return setMsg('closed');
+            setMsg('busy');
+            const res = await startConversation(r.business_id);
+            if (res.kind !== 'ok') return setMsg(res.kind);
+            setMsg('idle');
+            onClose(); // the sheet is a Modal: close it or it stays above the chat
+            router.push({ pathname: '/chat/[id]', params: { id: res.id, title: r.business_name } });
           }}
         />
       </View>
-      {soon ? <Text style={styles.small}>{t.common.soon}</Text> : null}
+      {msg === 'closed' || msg === 'pending' || msg === 'error' ? (
+        <Text style={styles.small}>
+          {msg === 'closed' ? t.messages.closed : msg === 'pending' ? t.common.soon : t.auth.errors.generic}
+        </Text>
+      ) : null}
       {canAsk ? (
         <Button
           label={ask === 'sent' ? t.customer.asked : t.customer.ask}

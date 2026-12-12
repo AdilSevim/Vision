@@ -121,6 +121,18 @@ export const tr = {
     unavailable: 'Yok',
   },
 
+  messages: {
+    title: 'Mesajlar',
+    empty: 'Henüz mesaj yok. Bir sonuçta «Mesaj»a dokun.',
+    emptyMerchant: 'Henüz mesaj yok. Müşteri yazınca burada.',
+    placeholder: 'Mesaj yaz',
+    send: 'Gönder',
+    you: 'Sen: ',
+    closed: 'Demo dükkân mesaj almıyor.',
+    limit: 'Çok fazla mesaj. Biraz sonra dene.',
+    start: 'İlk mesajı sen yaz.',
+  },
+
   // Badge legend: what each availability state promises (and what it doesn't).
   legend: {
     title: 'Rozetler ne demek?',
