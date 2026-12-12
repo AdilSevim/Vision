@@ -1,13 +1,16 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, AppState, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { FeedbackCard } from '@/components/feedback-card';
 import { Icon, IconButton } from '@/components/icon';
 import { PressableScale } from '@/components/pressable-scale';
 import { Notice, Screen } from '@/components/ui';
 import { VisionIdentityMark } from '@/components/vision-identity';
 import { t } from '@/i18n';
+import { getCoords } from '@/lib/location';
 import { searchLocalProducts, type SearchOutcome, type SearchResult } from '@/lib/search';
+import { callBusiness, getFeedbackPrompts, openDirections, type FeedbackPrompt } from '@/lib/visits';
 import { availabilityStyle, colors, fonts, radius, space, type } from '@/theme';
 
 const examples = t.customer.examples;
@@ -19,6 +22,15 @@ export default function Search() {
   const [hint, setHint] = useState<string | null>(null);
   const [focused, setFocused] = useState(false);
   const [exampleIndex, setExampleIndex] = useState(0);
+  const [prompts, setPrompts] = useState<FeedbackPrompt[]>([]);
+
+  // Ask "Buldun mu?" when the user comes back (e.g. from the maps app).
+  useEffect(() => {
+    const load = () => getFeedbackPrompts().then(setPrompts);
+    load();
+    const sub = AppState.addEventListener('change', (s) => s === 'active' && load());
+    return () => sub.remove();
+  }, []);
 
   // Placeholder cycles through real example searches: teaches without extra text.
   useEffect(() => {
@@ -32,7 +44,7 @@ export default function Search() {
     setQuery(text);
     setHint(null);
     setBusy(true);
-    setOutcome(await searchLocalProducts(text));
+    setOutcome(await searchLocalProducts(text, await getCoords()));
     setBusy(false);
   };
 
@@ -44,6 +56,14 @@ export default function Search() {
         <VisionIdentityMark size={36} />
         <IconButton icon="user" label="Hesap" onPress={() => router.push('/account')} />
       </View>
+
+      {prompts[0] ? (
+        <FeedbackCard
+          key={prompts[0].search_result_id}
+          prompt={prompts[0]}
+          onDone={() => setPrompts((p) => p.slice(1))}
+        />
+      ) : null}
 
       <Text style={styles.title}>{t.customer.searchTitle}</Text>
 
@@ -145,6 +165,7 @@ function ResultCard({ r }: { r: SearchResult }) {
         <Text style={styles.cardTitle} numberOfLines={1}>
           {r.business_name}
         </Text>
+        {r.is_synthetic ? <Text style={styles.demo}>{t.customer.demo}</Text> : null}
         {r.distance_m != null ? <Text style={styles.muted}>{t.customer.away(r.distance_m)}</Text> : null}
       </View>
       <Text style={styles.cardProduct} numberOfLines={2}>
@@ -170,6 +191,27 @@ function ResultCard({ r }: { r: SearchResult }) {
         ) : null}
       </View>
       {r.reason ? <Text style={styles.small}>{r.reason}</Text> : null}
+      <View style={styles.actions}>
+        {r.business_lat != null && r.business_lng != null ? (
+          <PressableScale
+            containerStyle={styles.flex1}
+            style={[styles.action, styles.actionPrimary]}
+            accessibilityRole="button"
+            onPress={() => openDirections(r.search_result_id, r.business_lat!, r.business_lng!, r.business_name)}>
+            <Icon name="pin" size={18} color={colors.onAqua} />
+            <Text style={[styles.actionText, { color: colors.onAqua }]}>{t.customer.directions}</Text>
+          </PressableScale>
+        ) : null}
+        {r.business_phone ? (
+          <PressableScale
+            containerStyle={styles.flex1}
+            style={styles.action}
+            accessibilityRole="button"
+            onPress={() => callBusiness(r.search_result_id, r.business_phone!)}>
+            <Text style={styles.actionText}>{t.customer.call}</Text>
+          </PressableScale>
+        ) : null}
+      </View>
     </View>
   );
 }
@@ -257,5 +299,26 @@ const styles = StyleSheet.create({
   cardMeta: { flexDirection: 'row', alignItems: 'center', gap: space.md, flexWrap: 'wrap' },
   badge: { borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: 3 },
   badgeDashed: { borderStyle: 'dashed' },
+  demo: {
+    ...type.small,
+    fontSize: 11,
+    color: colors.textMuted,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.pill,
+    paddingHorizontal: space.sm,
+  },
+  actions: { flexDirection: 'row', gap: space.sm, marginTop: space.xs },
+  action: {
+    minHeight: 44,
+    flexDirection: 'row',
+    gap: space.sm,
+    borderRadius: radius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.surfaceHigh,
+  },
+  actionPrimary: { backgroundColor: colors.aqua },
+  actionText: { ...type.label, color: colors.text },
   badgeText: { ...type.label, fontSize: 12 },
 });

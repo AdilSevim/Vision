@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import type { Coords } from '@/lib/location';
 import type { AvailabilityStatus } from '@/theme';
 
 /**
@@ -17,6 +18,12 @@ export type SearchResult = {
   distance_m: number | null;
   is_open: boolean | null;
   reason: string | null;
+  search_event_id: string | null;
+  search_result_id: string | null;
+  business_phone: string | null;
+  business_lat: number | null;
+  business_lng: number | null;
+  is_synthetic: boolean | null;
 };
 
 export type SearchOutcome =
@@ -24,9 +31,7 @@ export type SearchOutcome =
   | { kind: 'backend_pending' }
   | { kind: 'error' };
 
-type Coords = { lat: number; lng: number } | null;
-
-export async function searchLocalProducts(query: string, coords: Coords = null): Promise<SearchOutcome> {
+export async function searchLocalProducts(query: string, coords: Coords | null = null): Promise<SearchOutcome> {
   const { data, error } = await supabase.rpc('search_local_products', {
     query_text: query.trim(),
     user_lat: coords?.lat ?? null,

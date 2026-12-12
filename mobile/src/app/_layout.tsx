@@ -63,6 +63,8 @@ function Routes() {
       </Stack.Protected>
       <Stack.Protected guard={signedIn && role === 'merchant'}>
         <Stack.Screen name="business" />
+        <Stack.Screen name="shop" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+        <Stack.Screen name="requests" options={{ animation: 'slide_from_right' }} />
       </Stack.Protected>
       <Stack.Protected guard={signedIn}>
         <Stack.Screen name="account" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
