@@ -1,0 +1,73 @@
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+
+import { Icon, IconButton, type IconName } from '@/components/icon';
+import { PressableScale } from '@/components/pressable-scale';
+import { Screen } from '@/components/ui';
+import { VisionIdentityMark } from '@/components/vision-identity';
+import { t } from '@/i18n';
+import { useAuth } from '@/providers/auth';
+import { colors, radius, space, type } from '@/theme';
+
+// Spec §6: few, big, obvious actions. Voice and photo first; no forms on the home screen.
+const actions: { key: string; label: string; icon: IconName; primary?: boolean }[] = [
+  { key: 'voice', label: t.business.addByVoice, icon: 'mic', primary: true },
+  { key: 'photo', label: t.business.addByPhoto, icon: 'camera', primary: true },
+  { key: 'requests', label: t.business.requests, icon: 'bell' },
+  { key: 'shop', label: t.business.shopInfo, icon: 'store' },
+];
+
+export default function Business() {
+  const { profile } = useAuth();
+  const [hint, setHint] = useState<string | null>(null);
+  const firstName = profile?.full_name?.split(' ')[0] ?? '';
+
+  return (
+    <Screen>
+      <View style={styles.header}>
+        <VisionIdentityMark size={36} />
+        <IconButton icon="user" label="Hesap" onPress={() => router.push('/account')} />
+      </View>
+
+      <Text style={styles.title}>{t.business.greeting(firstName)}</Text>
+
+      <View style={styles.grid}>
+        {actions.map((a) => (
+          <PressableScale
+            key={a.key}
+            accessibilityRole="button"
+            accessibilityLabel={a.label}
+            onPress={() => setHint(t.business.comingSoon)}
+            containerStyle={styles.cell}
+            style={[styles.tile, a.primary && styles.tilePrimary]}>
+            <Icon name={a.icon} size={34} color={a.primary ? colors.onAqua : colors.aqua} />
+            <Text style={[styles.tileLabel, a.primary && styles.tileLabelPrimary]}>{a.label}</Text>
+          </PressableScale>
+        ))}
+      </View>
+      {hint ? <Text style={styles.hint}>{hint}</Text> : null}
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  title: { ...type.display, color: colors.text, marginTop: space.lg, marginBottom: space.sm },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
+  cell: { flexBasis: '47%', flexGrow: 1 },
+  tile: {
+    aspectRatio: 1,
+    maxHeight: 200,
+    padding: space.xl,
+    borderRadius: radius.lg,
+    justifyContent: 'space-between',
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  tilePrimary: { backgroundColor: colors.aqua, borderColor: colors.aqua },
+  tileLabel: { ...type.bigAction, color: colors.text },
+  tileLabelPrimary: { color: colors.onAqua },
+  hint: { ...type.body, color: colors.textMuted, textAlign: 'center' },
+});
