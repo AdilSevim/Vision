@@ -78,3 +78,13 @@ export function confidenceLabel(c: number | null): 'high' | 'medium' | 'low' | '
   if (c >= 0.5) return 'medium';
   return 'low';
 }
+
+export type Offer = { quantity: number | null; unitPrice: number | null };
+
+/** "dört tane yüz seksen lira" → { quantity: 4, unitPrice: 180 }. Null where unsure; never guessed. */
+export async function extractOffer(text: string): Promise<Offer> {
+  const { data, error } = await supabase.functions.invoke('extract-offer', { body: { text } });
+  if (error || !data) return { quantity: null, unitPrice: null };
+  const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null);
+  return { quantity: num(data.quantity), unitPrice: num(data.unitPrice) };
+}

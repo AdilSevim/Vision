@@ -1,8 +1,8 @@
 import { useFonts } from 'expo-font';
-import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, router, Stack, ThemeProvider, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -41,11 +41,33 @@ export default function RootLayout() {
   );
 }
 
-/** Who can see what. Switching a guard sends the user to the first allowed screen. */
+/** Who can see what. Guards hide screens; the effect below moves the user when they change. */
 function Routes() {
-  const { session, profile } = useAuth();
+  const { ready, session, profile } = useAuth();
   const signedIn = !!session;
   const role = profile?.role;
+  const home = !isSupabaseConfigured
+    ? '/setup'
+    : !signedIn
+      ? '/welcome'
+      : role === 'merchant'
+        ? '/business'
+        : '/search';
+
+  const pathname = usePathname();
+  const lastHome = useRef<string | null>(null);
+
+  // When who-is-signed-in changes, the guards drop the current screen and the router falls back
+  // to the blank "/". Send the user home explicitly, one tick later so the guards have settled.
+  // Other screens (deep links, sign-in → sign-up) are left alone.
+  useEffect(() => {
+    if (!ready) return;
+    const changed = lastHome.current !== null && lastHome.current !== home;
+    lastHome.current = home;
+    if (!changed && pathname !== '/') return;
+    const id = setTimeout(() => router.replace(home), 0);
+    return () => clearTimeout(id);
+  }, [ready, home, pathname]);
 
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg }, animation: 'fade' }}>
@@ -65,6 +87,7 @@ function Routes() {
         <Stack.Screen name="business" />
         <Stack.Screen name="shop" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
         <Stack.Screen name="requests" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="scan" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
       </Stack.Protected>
       <Stack.Protected guard={signedIn}>
         <Stack.Screen name="account" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
@@ -73,7 +96,7 @@ function Routes() {
   );
 }
 
-/** While the session and fonts load, match the static native splash mark. */
+/** Show only the mark during actual app startup, never for a fixed delay. */
 function LaunchHold({ fontsReady }: { fontsReady: boolean }) {
   const { ready } = useAuth();
 
@@ -83,8 +106,8 @@ function LaunchHold({ fontsReady }: { fontsReady: boolean }) {
 
   if (ready && fontsReady) return null;
   return (
-    <View style={styles.overlay}>
-      <VisionIdentityMark size={112} decorative />
+    <View style={styles.overlay} testID="vision-launch" accessibilityViewIsModal>
+      <VisionIdentityMark size={112} animate />
     </View>
   );
 }

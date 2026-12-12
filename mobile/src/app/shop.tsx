@@ -7,7 +7,7 @@ import { PressableScale } from '@/components/pressable-scale';
 import { Button, Field, Notice, Screen } from '@/components/ui';
 import { t } from '@/i18n';
 import { getMyBusiness, saveMyBusiness } from '@/lib/business';
-import { getCoords, type Coords } from '@/lib/location';
+import { geocodeAddress, getCoords, type Coords } from '@/lib/location';
 import { colors, radius, space, type } from '@/theme';
 
 /** Dükkânım: three fields and one location tap. Voice setup will fill the same record. */
@@ -49,7 +49,13 @@ export default function Shop() {
     setError(null);
     if (!name.trim()) return;
     setBusy(true);
-    const ok = await saveMyBusiness({ name, phone, address, lat: coords?.lat ?? null, lng: coords?.lng ?? null });
+    // The shop must be on the map to be found: GPS first, else the typed address.
+    const at = coords ?? (await geocodeAddress(address));
+    if (!at) {
+      setBusy(false);
+      return setError(t.shop.locationNeeded);
+    }
+    const ok = await saveMyBusiness({ name, phone, address, lat: at.lat, lng: at.lng });
     setBusy(false);
     if (ok) router.back();
     else setError(t.auth.errors.generic);

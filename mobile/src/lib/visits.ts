@@ -63,6 +63,16 @@ export async function dismissPrompt(searchResultId: string) {
   await AsyncStorage.setItem(DISMISSED_KEY, JSON.stringify([...list, searchResultId].slice(-200)));
 }
 
+/** Demand loop (spec §10): ask the shop "do you have it?". Deduplicated per shop for 24 h server-side. */
+export async function requestAvailability(searchEventId: string, businessId: string): Promise<'sent' | 'closed' | 'error'> {
+  const { error } = await supabase.rpc('request_availability', {
+    p_search_event_id: searchEventId,
+    p_business_id: businessId,
+  });
+  if (!error) return 'sent';
+  return error.code === '22023' ? 'closed' : 'error';
+}
+
 export async function submitFeedback(searchResultId: string, found: 0 | 1, reason: FeedbackReason | null) {
   const { error } = await supabase.rpc('submit_visit_feedback', {
     p_search_result_id: searchResultId,

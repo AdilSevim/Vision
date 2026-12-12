@@ -17,7 +17,6 @@ export const tr = {
 
   auth: {
     signInTitle: 'Giriş',
-    signInSubtitle: 'Yakınındaki dükkânlarda ürün bul.',
     signUpTitle: 'Hesap oluştur',
     email: 'E-posta',
     password: 'Şifre',
@@ -59,6 +58,13 @@ export const tr = {
     // Recognition confidence: words, never a percentage. Not a stock signal.
     recognition: { high: 'Tanıma: güçlü', medium: 'Tanıma: orta', low: 'Tanıma: zayıf', unknown: 'Tanıma: belirsiz' },
     voice: 'Sesle',
+    listening: 'Dinliyorum',
+    voiceDenied: 'Mikrofon izni gerekli.',
+    voiceEmpty: 'Duyamadım. Tekrar dene.',
+    voicePending: 'Sesle arama henüz açılmadı.',
+    ask: 'Var mı? Sor',
+    asked: 'Soruldu',
+    askClosed: 'Bu dükkân soru almıyor.',
     search: 'Ara',
     // Rotate through the search field placeholder; also offered as one-tap chips.
     examples: ['608ZZ rulman', 'M8 paslanmaz cıvata', 'USB-C şarj kablosu', 'Arduino Uno R3'],
@@ -70,6 +76,8 @@ export const tr = {
     directions: 'Yol tarifi',
     call: 'Ara',
     demo: 'Demo verisi',
+    price: (p: number, currency: string | null) =>
+      `${p.toLocaleString('tr-TR')} ${!currency || currency === 'TRY' ? '₺' : currency}`,
     away: (m: number) => (m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(1)} km`),
     checkedAt: (d: string) => `Son kontrol ${new Date(d).toLocaleDateString('tr-TR')}`,
   },
@@ -111,13 +119,35 @@ export const tr = {
     comingSoon: 'Yakında.',
   },
 
+  // Merchant add-by-photo / add-by-voice. AI proposes, merchant confirms.
+  scan: {
+    tapToTalk: 'Dokun, söyle',
+    listening: 'Dinliyorum · bitince dokun',
+    voiceExample: '“6204 rulman, 4 tane, 180 lira”',
+    takePhoto: 'Fotoğraf çek',
+    gallery: 'Galeriden seç',
+    which: 'Hangisi?',
+    name: 'Ürün',
+    quantity: 'Adet',
+    price: 'Fiyat (₺)',
+    quantityInvalid: 'Adet yaz.',
+    confirm: 'Rafa ekle',
+    retry: 'Baştan',
+    added: 'Rafta. Müşteriler artık görüyor.',
+    again: 'Bir tane daha',
+    noShop: 'Önce dükkânını ekle.',
+    noMatch: 'Tanıyamadık. Tekrar dene.',
+    pending: 'Tanıma henüz açılmadı.',
+  },
+
   shop: {
     title: 'Dükkânım',
     name: 'Dükkân adı',
     nameMissing: 'Dükkân adını yaz.',
     useLocation: 'Konumumu kullan',
     locationSet: 'Konum alındı',
-    locationFailed: 'Konum alınamadı. Adresi yazman yeterli.',
+    locationFailed: 'Konum alınamadı. Adresi yaz, oradan bulalım.',
+    locationNeeded: 'Dükkânın haritada olmalı. Konumunu kullan ya da adres yaz.',
     address: 'Adres',
     addressHint: 'OSTİM, 1234. Cadde No: 5',
     phone: 'Telefon',

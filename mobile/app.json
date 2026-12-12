@@ -47,7 +47,8 @@
           "cameraPermission": "Aradığın ürünü fotoğrafla tanımak için kamerayı kullanırız.",
           "photosPermission": "Galeriden seçtiğin ürün fotoğrafını tanımak için kullanırız."
         }
-      ]
+      ],
+      "expo-audio"
     ],
     "experiments": {
       "typedRoutes": true,

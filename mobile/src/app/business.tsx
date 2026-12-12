@@ -45,7 +45,9 @@ export default function Business() {
     setHint(null);
     if (key === 'requests') return router.push('/requests');
     if (key === 'shop') return router.push('/shop');
-    setHint(t.business.comingSoon);
+    // Stock needs a shop to live in.
+    if (!shop) return setHint(t.scan.noShop);
+    router.push({ pathname: '/scan', params: { mode: key } });
   };
 
   return (

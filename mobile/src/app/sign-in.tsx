@@ -1,9 +1,8 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
 import { Button, Field, Notice, Screen } from '@/components/ui';
-import { VisionAuthHeader } from '@/components/vision-auth-header';
 import { t } from '@/i18n';
 import { isValidEmail } from '@/lib/validate';
 import { useAuth, type AuthErrorCode } from '@/providers/auth';
@@ -33,11 +32,7 @@ export default function SignIn() {
 
   return (
     <Screen>
-      <VisionAuthHeader />
-      <View style={styles.heading}>
-        <Text accessibilityRole="header" style={styles.title}>{t.auth.signInTitle}</Text>
-        <Text style={styles.subtitle}>{t.auth.signInSubtitle}</Text>
-      </View>
+      <Text accessibilityRole="header" style={styles.title}>{t.auth.signInTitle}</Text>
       {error ? <Notice tone="error">{t.auth.errors[error]}</Notice> : null}
       <Field
         label={t.auth.email}
@@ -68,7 +63,5 @@ export default function SignIn() {
 }
 
 const styles = StyleSheet.create({
-  heading: { marginTop: space.sm, gap: space.xs },
-  title: { ...type.display, color: colors.text },
-  subtitle: { ...type.body, color: colors.textMuted },
+  title: { ...type.display, color: colors.text, marginBottom: space.sm },
 });

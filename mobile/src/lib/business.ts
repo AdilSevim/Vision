@@ -76,3 +76,35 @@ export async function getMyBusinessValue(): Promise<BusinessValue | null> {
   const row = Array.isArray(data) ? data[0] : data;
   return (row as BusinessValue) ?? null;
 }
+
+// Category slugs the database knows (0008). Anything else is sent as null rather than rejected.
+const KNOWN_CATEGORIES = new Set(['rulman', 'baglanti-elemanlari', 'kablo', 'hirdavat']);
+
+export type ShelfItem = {
+  name: string;
+  brand: string | null;
+  model: string | null;
+  category: string | null;
+  specifications: Record<string, string>;
+  confidence: number | null;
+  price: number | null;
+  quantity: number;
+};
+
+/** Merchant confirmed it: recorded as verified stock (spec §5 `verified_current`). */
+export async function addToShelf(items: ShelfItem[]): Promise<'ok' | 'no_shop' | 'error'> {
+  const { error } = await supabase.rpc('add_inventory_from_scan', {
+    p_items: items.map((i) => ({
+      name: i.name,
+      brand: i.brand,
+      model: i.model,
+      category_slug: i.category && KNOWN_CATEGORIES.has(i.category) ? i.category : null,
+      specs: i.specifications,
+      confidence: i.confidence ?? 0,
+      price: i.price,
+      quantity: i.quantity,
+    })),
+  });
+  if (!error) return 'ok';
+  return error.message.includes('dükkân') ? 'no_shop' : 'error';
+}

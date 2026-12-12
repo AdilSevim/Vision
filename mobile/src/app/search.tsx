@@ -11,7 +11,14 @@ import { t } from '@/i18n';
 import { confidenceLabel, identifyProduct, pickPhoto, type IdentifiedProduct } from '@/lib/identify';
 import { getCoords } from '@/lib/location';
 import { searchLocalProducts, type SearchOutcome, type SearchResult } from '@/lib/search';
-import { callBusiness, getFeedbackPrompts, openDirections, type FeedbackPrompt } from '@/lib/visits';
+import {
+  callBusiness,
+  getFeedbackPrompts,
+  openDirections,
+  requestAvailability,
+  type FeedbackPrompt,
+} from '@/lib/visits';
+import { useVoiceInput, type VoiceOutcome } from '@/lib/voice';
 import { availabilityStyle, colors, fonts, radius, space, type } from '@/theme';
 
 const examples = t.customer.examples;
@@ -49,7 +56,22 @@ export default function Search() {
     setBusy(false);
   };
 
-  const soon = () => setHint(t.customer.comingSoon);
+  const voice = useVoiceInput((res: VoiceOutcome) => {
+    if (res.kind === 'ok') return run(res.text);
+    setHint(
+      res.kind === 'denied'
+        ? t.customer.voiceDenied
+        : res.kind === 'empty'
+          ? t.customer.voiceEmpty
+          : res.kind === 'pending'
+            ? t.customer.voicePending
+            : t.auth.errors.generic,
+    );
+  });
+  const startVoice = () => {
+    setHint(null);
+    voice.toggle();
+  };
 
   // Photo search: identify the product first, then search for it (spec §4).
   const [photoUri, setPhotoUri] = useState<string | null>(null);
@@ -121,37 +143,45 @@ export default function Search() {
       </View>
 
       <View style={styles.modes}>
-        <PressableScale
-          accessibilityRole="button"
-          accessibilityLabel={t.customer.camera}
-          onPress={() => searchByPhoto(false)}
-          containerStyle={styles.flex1}
-          style={styles.cameraCard}>
-          <View style={styles.cameraTop}>
+        {/* Gallery sits on top of the camera card, not inside it: nested buttons are invalid on web. */}
+        <View style={styles.flex1}>
+          <PressableScale
+            accessibilityRole="button"
+            accessibilityLabel={t.customer.camera}
+            onPress={() => searchByPhoto(false)}
+            containerStyle={styles.flex1}
+            style={styles.cameraCard}>
             <View style={styles.cameraIcon}>
               <Icon name="camera" size={26} color={colors.aqua} />
             </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t.customer.gallery}
-              hitSlop={10}
-              onPress={() => searchByPhoto(true)}
-              style={styles.galleryBtn}>
-              <Icon name="image" size={20} color={colors.onAqua} />
-            </Pressable>
-          </View>
-          <View>
-            <Text style={styles.cameraLabel}>{t.customer.camera}</Text>
-            <Text style={styles.cameraSub}>{t.customer.cameraSub}</Text>
-          </View>
-        </PressableScale>
+            <View>
+              <Text style={styles.cameraLabel}>{t.customer.camera}</Text>
+              <Text style={styles.cameraSub}>{t.customer.cameraSub}</Text>
+            </View>
+          </PressableScale>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t.customer.gallery}
+            hitSlop={10}
+            onPress={() => searchByPhoto(true)}
+            style={styles.galleryBtn}>
+            <Icon name="image" size={20} color={colors.onAqua} />
+          </Pressable>
+        </View>
         <PressableScale
           accessibilityRole="button"
-          accessibilityLabel={t.customer.voice}
-          onPress={soon}
-          style={styles.voiceCard}>
-          <Icon name="mic" size={28} color={colors.aqua} />
-          <Text style={styles.voiceLabel}>{t.customer.voice}</Text>
+          accessibilityLabel={voice.state === 'recording' ? t.customer.listening : t.customer.voice}
+          accessibilityState={{ busy: voice.state === 'working' }}
+          onPress={startVoice}
+          style={[styles.voiceCard, voice.state === 'recording' && styles.voiceCardOn]}>
+          {voice.state === 'working' ? (
+            <ActivityIndicator color={colors.aqua} />
+          ) : (
+            <Icon name="mic" size={28} color={voice.state === 'recording' ? colors.onAqua : colors.aqua} />
+          )}
+          <Text style={[styles.voiceLabel, voice.state === 'recording' && { color: colors.onAqua }]}>
+            {voice.state === 'recording' ? t.customer.listening : t.customer.voice}
+          </Text>
         </PressableScale>
       </View>
       {hint ? <Text style={styles.hint}>{hint}</Text> : null}
@@ -215,6 +245,14 @@ function Results({ outcome, onRetry }: { outcome: SearchOutcome; onRetry: () => 
 
 function ResultCard({ r }: { r: SearchResult }) {
   const status = availabilityStyle[r.availability_status] ?? availabilityStyle.ai_likely;
+  // Demand loop: only real shops can be asked; a verified result needs no question.
+  const canAsk = !r.is_synthetic && r.availability_status !== 'verified_current' && !!r.search_event_id;
+  const [ask, setAsk] = useState<'idle' | 'busy' | 'sent' | 'closed' | 'error'>('idle');
+  const onAsk = async () => {
+    if (ask === 'busy' || ask === 'sent') return;
+    setAsk('busy');
+    setAsk(await requestAvailability(r.search_event_id!, r.business_id));
+  };
   return (
     <View style={styles.card}>
       <View style={styles.cardTop}>
@@ -226,7 +264,7 @@ function ResultCard({ r }: { r: SearchResult }) {
       </View>
       <Text style={styles.cardProduct} numberOfLines={2}>
         {r.product_name}
-        {r.price != null ? `  ·  ${r.price} ${r.currency ?? '₺'}` : ''}
+        {r.price != null ? `  ·  ${t.customer.price(r.price, r.currency)}` : ''}
       </Text>
       <View style={styles.cardMeta}>
         <View
@@ -267,7 +305,26 @@ function ResultCard({ r }: { r: SearchResult }) {
             <Text style={styles.actionText}>{t.customer.call}</Text>
           </PressableScale>
         ) : null}
+        {canAsk ? (
+          <PressableScale
+            containerStyle={styles.flex1}
+            style={[styles.action, ask === 'sent' && styles.actionDone]}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: ask === 'sent', busy: ask === 'busy' }}
+            onPress={onAsk}>
+            {ask === 'busy' ? (
+              <ActivityIndicator color={colors.aqua} />
+            ) : (
+              <Text style={[styles.actionText, ask === 'sent' && { color: colors.aqua }]}>
+                {ask === 'sent' ? t.customer.asked : t.customer.ask}
+              </Text>
+            )}
+          </PressableScale>
+        ) : null}
       </View>
+      {ask === 'closed' || ask === 'error' ? (
+        <Text style={styles.small}>{ask === 'closed' ? t.customer.askClosed : t.auth.errors.generic}</Text>
+      ) : null}
     </View>
   );
 }
@@ -306,8 +363,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.aqua,
     justifyContent: 'space-between',
   },
-  cameraTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   galleryBtn: {
+    position: 'absolute',
+    top: space.lg,
+    right: space.lg,
     width: 36,
     height: 36,
     borderRadius: radius.sm,
@@ -347,6 +406,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: space.sm,
   },
+  voiceCardOn: { backgroundColor: colors.aqua, borderColor: colors.aqua },
   voiceLabel: { ...type.label, color: colors.text },
   hint: { ...type.small, color: colors.textMuted, textAlign: 'center' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.sm },
@@ -395,6 +455,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceHigh,
   },
   actionPrimary: { backgroundColor: colors.aqua },
+  actionDone: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.aqua },
   actionText: { ...type.label, color: colors.text },
   badgeText: { ...type.label, fontSize: 12 },
 });
