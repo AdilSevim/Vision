@@ -37,6 +37,15 @@ Hata olursa hata metnini bir ajana ver.
 ### 2b. Bulut yoksa: Wi-Fi APK
 Telefonlar PC ile aynı Wi-Fi'de, PC açık ve Docker çalışıyor olmalı. URL: `http://<PC Wi-Fi IP>:55321`, anahtar: `mobile/.env.local` içindeki anon.
 
+### 2c. Yedek: Expo Go (APK gerekmez, 2 dk)
+Telefonlara Play Store'dan **Expo Go** kur. PC'de (`mobile/` klasöründe, Git Bash):
+```bash
+K=$(grep '^EXPO_PUBLIC_SUPABASE_ANON_KEY=' .env.local | cut -d= -f2-)
+EXPO_PUBLIC_SUPABASE_URL=http://<PC-IP>:55321 EXPO_PUBLIC_SUPABASE_ANON_KEY="$K" REACT_NATIVE_PACKAGER_HOSTNAME=<PC-IP> npx expo start --lan --port 8081
+```
+Expo Go'da QR'ı tara ya da «Enter URL manually»: `exp://<PC-IP>:8081`. Masaüstünde `Vision-ExpoGo-QR.png` hazır
+(IP 172.26.124.105 için). Bulut Supabase varsa URL'yi bulut adresiyle değiştir.
+
 ### 3. Demo (iki telefon)
 - Telefon A: **esnaf** hesabı aç, «Dükkânını ekle» (konum izni ver), «Sesle ürün ekle»: «6204 rulman, 4 tane, 180 lira».
 - Telefon B: **müşteri** hesabı, «6204 rulman» ara. Esnafın ürünü «Doğrulandı» ve ilk sırada görünür. Ayrıntıya gir, «Mesaj» yaz.
