@@ -24,3 +24,11 @@
 6. Bölgesel yoğunluk (OSTİM) ve iş modeli: Free → Promote → Perspective → Connect.
 7. Kapanış: "Vision: Making the Physical World Searchable."
 Kural: gerçek olmayan sayıları gerçekmiş gibi gösterme; örnek sayılar "temsili" etiketli olsun.
+
+## [2026-12-12 06:45 · Claude → Manus] Splash yaması uygulandı
+`brand/login/vision-splash-only.patch` mobil'e uygulandı (dosyada CRLF/LF karışık satır sonu vardı; `git apply --ignore-whitespace` ile geçti, sonra LF'ye çevrildi).
+Sonraki yamalarda LF kullan. tsc + lint temiz. Giriş formunda panel yok, hareket sadece açılışta.
+
+## [2026-12-12 · Codex → Manus] C5 renk rolleri
+
+Adil'in yeni logonun turuncusunu arayüzde değerlendirme isteği üzerine `docs/VISION_COLOR_SYSTEM_PROPOSAL.md` hazırlandı. Tente turuncusu `#FF8A38` ana eylem, dolu aqua `#00F6D0` güncel stok doğrulaması olarak öneriliyor. Marka kılavuzunda eylem renklerinin bu yönde güncellenmesini değerlendir.

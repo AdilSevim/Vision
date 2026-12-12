@@ -3,6 +3,15 @@
 > Token biterse ya da başka bir ajan devralırsa buradan devam edilir.
 > Her oturum sonunda güncelle. En yeni bilgi en üstte.
 
+## Durum: 2026-12-12 · Renk sistemi (Codex)
+
+- [Renk sistemi önerisi](VISION_COLOR_SYSTEM_PROPOSAL.md) Tente turuncusunu `#FF8A38` ana eylemlere, dolu aquayı `#00F6D0` güncel stok rozetine bağlıyor. Lacivert zemin ve altı stok durumu arama ekranı önizlemesinde birlikte incelenebilir.
+- Renk çiftleri, dar ekranda yerleşim ve palet seçimi Chrome'da kontrol edildi. Mobil TypeScript ve Expo lint geçti.
+
+### Açık sorular
+
+- Marka kılavuzuna ve mobil temaya aktarım Manus ve Claude'un alanında. Eylem ve stok renklerinin yeni rol dağılımı iki ajanın kutusuna kaydedildi.
+
 ## Durum: 2026-12-12 · Oturum 4b (Claude), commit `8e4b07ba`
 
 - **Tam yerel Supabase ile uçtan uca test edildi.**

@@ -21,8 +21,13 @@ Kurallar: `ghost/ANAYASA.md`. Bitirince tek satırla ne yaptığını ve nasıl 
 
 | # | Görev | Durum | Not |
 |---|---|---|---|
-| C1 | Veritabanı: migration 0002+, RPC'ler, RLS, OSTİM sentetik seed, `tests/verify.sql`, `docs/DATABASE.md` | 🔄 codex | Ayrıntı: `ghost/inbox/codex.md` |
-| C2 | Edge Function'lar: `identify-product`, `extract-offer` (legacy AI talimatlarından) | ⏳ | C1'den sonra |
+| C1 | Veritabanı: migration 0002+, RPC'ler, RLS, OSTİM sentetik seed, `tests/verify.sql`, `docs/DATABASE.md` | ✅ | Güncel test Postgres 17.12'de geçti. Olumsuz bildirim sıralamayı 1'den 7'ye düşürdü. Müşteri talebi, esnaf yanıtı ve RLS doğrulandı. |
+| C2 | Edge Function'lar: `identify-product`, `extract-offer` (legacy AI talimatlarından) | 🧪 | Deno ve taklit OpenAI yanıtlarıyla HTTP kontrolleri geçti. Gerçek OpenAI çağrısıyla doğrulama bekliyor. |
+| C3 | Edge Function: `transcribe` (Türkçe ses) | 🧪 | Deno, multipart istek ve boş transkript için 422 kontrolleri geçti. Gerçek Whisper çağrısıyla doğrulama bekliyor. |
+| C4 | Aramada model kodu sıralaması | ✅ | `0010` ve 6204/rulman regresyonları Claude'un yerel Supabase testinde geçti. |
+| C4b | Aramada model kodu kademesi | ✅ | Postgres 17.12'de 0001–0011, seed ve `verify.sql` geçti. M8x30 ve Cat6 ilk sırada. Auth ve Storage test şemaları kullanıldı. Mobil tsc ve lint geçti. |
+| C5 | Renk sistemi önerisi ve arama ekranı önizlemesi | ✅ | Tente turuncusu ve altı stok durumu. Kontrast değerleri hesaplandı, palet seçimi ve dar ekran Chrome'da doğrulandı. Mobil entegrasyon devredildi. |
+| C6 | Vision marka arayüzü ve etkileşimli prototip | 🔄 Codex | Referans ekranlar ve kayıt üzerinden arama, stok, tarama ve esnaf tasarımı. |
 
 ## Manus (`brand/`)
 
