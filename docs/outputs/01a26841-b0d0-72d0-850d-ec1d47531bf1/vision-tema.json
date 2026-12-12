@@ -1,0 +1,66 @@
+{
+  "colors": {
+    "background": "#FFFFFF",
+    "panel": "#FFFFFF",
+    "scanSurface": "#F5F5F5",
+    "text": "#171717",
+    "textSecondary": "#545454",
+    "divider": "#E6E6E6",
+    "controlBorder": "#858585",
+    "primary": "#171717",
+    "onPrimary": "#FFFFFF",
+    "awning": "#FF8A38",
+    "accentInk": "#A64219",
+    "danger": "#A5342B",
+    "verifiedFill": "#EAEFEA",
+    "verifiedInk": "#314B37",
+    "estimateInk": "#575757",
+    "unavailableInk": "#9C342E"
+  },
+  "typography": {
+    "title": {
+      "family": "Poppins",
+      "weight": 600
+    },
+    "body": {
+      "family": "Inter",
+      "weight": 400
+    }
+  },
+  "android": {
+    "referenceWidthDp": 393,
+    "referenceHeightDp": 852,
+    "compactWidthDp": 360,
+    "contentInsetDp": 22,
+    "compactInsetDp": 16,
+    "minTouchTargetDp": 48,
+    "splashLogoWidthDp": 248
+  },
+  "statuses": {
+    "verified_current": {
+      "label": "Doğrulandı",
+      "treatment": "solid-check"
+    },
+    "customer_reported": {
+      "label": "Müşteri bildirdi",
+      "treatment": "outline"
+    },
+    "catalog_listed": {
+      "label": "Katalogda",
+      "treatment": "outline"
+    },
+    "ai_likely": {
+      "label": "Olası",
+      "treatment": "dashed",
+      "supportText": "Stok doğrulanmadı."
+    },
+    "stale": {
+      "label": "Eski bilgi",
+      "treatment": "outline"
+    },
+    "unavailable": {
+      "label": "Yok",
+      "treatment": "outline"
+    }
+  }
+}
