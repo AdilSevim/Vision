@@ -1,38 +1,40 @@
-# Belgeler
+# Documents
 
-Vision'ın ürün, veri, tasarım ve geliştirme süreci belgeleri. Projeye genel bakış için [ana README](../README.md) dosyasına bak.
+Product, data, design and process documents for Vision. For an overview of the project, start with the [main README](../README.md).
 
-## Ürün
+The documents below were written during the hackathon and are in Turkish.
 
-| Belge | İçerik |
+## Product
+
+| Document | What it covers |
 |---|---|
-| [VISION_SPEC.md](VISION_SPEC.md) | Ürün tanımı: amaç, ilkeler, modüller, müşteri ve esnaf akışları |
-| [DEMO_SAHNE.md](DEMO_SAHNE.md) | Sahne demosunun akışı |
+| [VISION_SPEC.md](VISION_SPEC.md) | Product definition: goal, principles, modules, customer and shopkeeper flows |
+| [DEMO_SAHNE.md](DEMO_SAHNE.md) | Flow of the live stage demo |
 
-## Veri
+## Data
 
-| Belge | İçerik |
+| Document | What it covers |
 |---|---|
-| [DATABASE.md](DATABASE.md) | Veritabanı: tablolar, RPC'ler, RLS, arama ve sıralama |
-| [CHATGPT_DATABASE_BRIEF.md](CHATGPT_DATABASE_BRIEF.md) | Veritabanını kuran ajana verilen brif |
+| [DATABASE.md](DATABASE.md) | Database: tables, RPCs, RLS, search and ranking |
+| [CHATGPT_DATABASE_BRIEF.md](CHATGPT_DATABASE_BRIEF.md) | The brief given to the agent that built the database |
 
-## Tasarım
+## Design
 
-| Belge | İçerik |
+| Document | What it covers |
 |---|---|
-| [VISION_UI_DIRECTION.md](VISION_UI_DIRECTION.md) | Android arayüz yönü: logo, renk, yüzeyler |
-| [VISION_COLOR_SYSTEM_PROPOSAL.md](VISION_COLOR_SYSTEM_PROPOSAL.md) | İlk renk sistemi önerisi |
-| [outputs/](outputs/) | Tasarım teslim paketi: tema dosyası ve saha araştırması |
-| [assets/](assets/) | README görselleri ve ekran görüntüleri |
+| [VISION_UI_DIRECTION.md](VISION_UI_DIRECTION.md) | Android UI direction: logo, colour, surfaces |
+| [VISION_COLOR_SYSTEM_PROPOSAL.md](VISION_COLOR_SYSTEM_PROPOSAL.md) | First colour system proposal |
+| [outputs/](outputs/) | Design handoff package: theme file and field research |
+| [assets/](assets/) | README images and screenshots |
 
-## Geliştirme süreci
+## How it was built
 
-Vision, birden fazla yapay zekâ ajanının aynı depoda birlikte çalıştığı bir düzende üretildi.
+Vision was built by several AI agents working in the same repository, directed by a human.
 
-| Belge | İçerik |
+| Document | What it covers |
 |---|---|
-| [../AGENTS.md](../AGENTS.md) | Ajanlar için başlangıç noktası: kim neyin sahibi, nasıl doğrulanır |
-| [../ghost/ANAYASA.md](../ghost/ANAYASA.md) | Ajan anayasası: sahiplik, git kuralları, "bitti"nin tanımı |
-| [../ghost/BOARD.md](../ghost/BOARD.md) | Görev panosu |
-| [HANDOFF.md](HANDOFF.md) | Devir notu: son durum ve açık sorular |
-| [../DEVAM.md](../DEVAM.md) | Teslim günü devam rehberi ve kurulum betikleri |
+| [../AGENTS.md](../AGENTS.md) | Starting point for agents: who owns what, how work is verified |
+| [../ghost/ANAYASA.md](../ghost/ANAYASA.md) | The agent constitution: ownership, git rules, definition of done |
+| [../ghost/BOARD.md](../ghost/BOARD.md) | Task board |
+| [HANDOFF.md](HANDOFF.md) | Handoff note: latest state and open questions |
+| [../DEVAM.md](../DEVAM.md) | Delivery-day resume guide and setup scripts |

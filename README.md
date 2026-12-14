@@ -1,265 +1,257 @@
 <div align="center">
 
-<img src="docs/assets/hero.png" alt="Vision: Fiziksel dünyayı aranabilir yapıyoruz." width="100%">
+<img src="docs/assets/hero-en.png" alt="Vision: Making the physical world searchable." width="100%">
 
-**Yakınındaki dükkânda aradığın ürün var mı? Vision söyler. Bilmiyorsa uydurmaz, esnafa sorar.**
+**Is what you need in a shop nearby? Vision tells you. When it doesn't know, it doesn't make things up. It asks the shopkeeper.**
 
 [![Expo SDK 58](https://img.shields.io/badge/Expo-SDK%2058-0B1630?logo=expo&logoColor=white)](https://expo.dev)
 [![React Native](https://img.shields.io/badge/React%20Native-0.88-0B1630?logo=react&logoColor=61DAFB)](https://reactnative.dev)
 [![Supabase](https://img.shields.io/badge/Supabase-Postgres%20%2B%20PostGIS-0B1630?logo=supabase&logoColor=3ECF8E)](https://supabase.com)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-0B1630?logo=typescript&logoColor=3178C6)](https://www.typescriptlang.org)
-[![COSMOPOL Hackathon 2026](https://img.shields.io/badge/COSMOPOL-Hackathon%202026-FF8A38)](#ekip)
+[![COSMOPOL Hackathon 2026](https://img.shields.io/badge/COSMOPOL-Hackathon%202026-FF8A38)](#team)
 
-**Türkçe** · [English](README.en.md)
+**English** · [Türkçe](README.tr.md)
 
 </div>
 
 <br>
 
 <div align="center">
-<a href="https://youtu.be/wNGY88Ws-bw"><img src="docs/assets/video-tr.jpg" alt="Vision tanıtım filmini YouTube'da izle" width="88%"></a>
+<a href="https://youtu.be/wNGY88Ws-bw"><img src="docs/assets/video-en.jpg" alt="Watch the Vision film on YouTube" width="88%"></a>
 </div>
 
 ---
 
-## Sorun
+## The problem
 
-Mahalledeki hırdavatçıda `608ZZ` rulman var mı? Bunu öğrenmenin yolu bugün hâlâ dükkân dükkân gezmek ya da tek tek telefon etmek.
+Does the hardware store down the street have a `608ZZ` bearing? Today the only way to find out is still to walk from shop to shop, or to call them one by one.
 
-Küçük esnafın rafı internette yok. E-ticaret paneli, stok yazılımı ve form doldurmak esnafa iş yükü demek.
+Small shops are not online. Store dashboards, inventory software and forms are extra work that shopkeepers don't have time for.
 
-## Çözüm
+## The solution
 
-Vision müşteriyle esnafı tek uygulamada buluşturur ve aradaki bilgiyi her etkileşimle daha doğru hâle getirir.
+Vision brings customers and shopkeepers together in one app, and every interaction makes what it knows a little more accurate.
 
 <div align="center">
-<img src="docs/assets/showcase.png" alt="Vision ekranları: yazarak arama, fotoğrafla arama, güven rozetleri ve dükkân detayı" width="100%">
+<img src="docs/assets/showcase-en.png" alt="Vision screens: search by text, search by photo, trust badges, shop details" width="100%">
 </div>
 
-| | Müşteri | Esnaf |
+| | Customer | Shopkeeper |
 |---|---|---|
-| **Ne yapar** | Ürünü yazar, fotoğrafını çeker ya da söyler | Konuşarak ya da fotoğrafla ürün ekler |
-| **Ne alır** | Ürün hangi dükkânda, ne kadar uzakta ve bu bilgi ne kadar güvenilir | Yakındaki gerçek müşteri talepleri, form doldurmadan |
-| **Ne kadar sürer** | Saniyeler | Tek dokunuş: **Var / Şu an yok / Satmıyorum** |
+| **Does** | Types the product, takes a photo, or says it | Adds products by voice or by photo |
+| **Gets** | Which shop has it, how far it is, and how reliable that is | Real requests from customers nearby, with no forms |
+| **Takes** | Seconds | One tap: **In stock / Not right now / Don't sell it** |
+
+> The app ships in Turkish, so the screens below are in Turkish.
 
 ---
 
-## Neden farklı
+## What makes it different
 
-### 1. Doğrulanmış bilgi ile tahmin asla karışmaz
+### 1. Verified facts and guesses never look the same
 
-Her sonuç altı durumdan biriyle gösterilir. Dolu rozeti yalnızca doğrulanmış bilgi alır. Yapay zekâ tahmini kesikli çerçeveyle ve «Stok doğrulanmadı.» notuyla görünür.
+Every result carries one of six states. Only verified information gets a solid badge. An AI guess is drawn with a dashed outline and the note "Stock not verified."
 
 <table>
 <tr>
-<td width="34%"><img src="docs/assets/screens/05-rozetler.png" alt="Müşteri bildirdi ve Olası rozetleri"></td>
+<td width="34%"><img src="docs/assets/screens/05-rozetler.png" alt="Customer reported and Likely badges"></td>
 <td>
 
-| Durum | Anlamı |
+| State | Meaning |
 |---|---|
-| `verified_current` | Esnaf yakın zamanda doğruladı |
-| `customer_reported` | Bir müşteri bildirdi; tarihli, garanti değil |
-| `catalog_listed` | Dükkânın kataloğunda, stok bilinmiyor |
-| `ai_likely` | Yapay zekâ tahmini: bu dükkân muhtemelen satar |
-| `stale` | Bilgi eskidi |
-| `unavailable` | Yok bildirildi |
+| `verified_current` | The shopkeeper confirmed it recently |
+| `customer_reported` | A customer reported it; dated, not guaranteed |
+| `catalog_listed` | In the shop's catalog, stock unknown |
+| `ai_likely` | AI guess: this shop probably sells it |
+| `stale` | The information is old |
+| `unavailable` | Reported as not available |
 
-Her kartta **«Neden bu sırada?»** sorusunun cevabı da yazar: kim doğruladı, ne zaman, ne kadar uzakta, model kodu eşleşti mi.
+Every card also answers **"Why is this here?"**: who verified it, when, how far away, and whether the model code matched.
 
 </td>
 </tr>
 </table>
 
-### 2. Bilmiyorsa sorar: talep döngüsü
+### 2. When it doesn't know, it asks
 
-Doğrulanmış sonuç yoksa Vision tahmin etmekle yetinmez. Müşterinin sorusu yakındaki dükkâna talep olarak düşer, esnaf tek dokunuşla cevaplar, cevap müşteriye geri döner. Daha yola çıkmadan.
+If there is no verified result, Vision doesn't stop at a guess. The customer's question lands as a request at a nearby shop, the shopkeeper answers with one tap, and the reply comes back to the customer, before they even leave.
 
 <div align="center">
-<img src="docs/assets/talep-dongusu.gif" alt="Müşteri «Var mı? Sor» der, esnaf «Var» diye cevaplar, cevap Sorduklarım ekranına düşer" width="88%">
-<br><sub>Tanıtım filminden: müşteri soruyor, esnaf cevaplıyor.</sub>
+<img src="docs/assets/talep-dongusu.gif" alt="The customer taps Ask, the shopkeeper answers In stock, and the reply appears in the customer's Asked list" width="88%">
+<br><sub>From the product film: the customer asks, the shopkeeper answers.</sub>
 </div>
 
 ```mermaid
 flowchart LR
-    A[Müşteri arar] --> B{Doğrulanmış<br>sonuç var mı?}
-    B -- Evet --> C[Dükkânı gösterir]
-    B -- Hayır --> D[Muhtemel dükkânları bulur]
-    D --> E[Esnafa sorar:<br>'Sende var mı?']
-    E --> F[Var / Şu an yok / Satmıyorum]
-    F --> G[Müşteriye iletir]
-    F --> H[(Doğrulama kaydı)]
+    A[Customer searches] --> B{Verified<br>result?}
+    B -- Yes --> C[Show the shop]
+    B -- No --> D[Find likely shops]
+    D --> E[Ask the shop:<br>'Do you have it?']
+    E --> F[In stock / Not now / Don't sell]
+    F --> G[Tell the customer]
+    F --> H[(Verification record)]
     H --> A
 ```
 
-### 3. Esnafa iş yükü yok
+### 3. No extra work for the shopkeeper
 
 <table>
 <tr>
-<td width="34%"><img src="docs/assets/screens/07-esnaf-dukkanim.png" alt="Esnaf ana ekranı: İlk adımlar, Sesle ürün ekle, Fotoğrafla ekle"></td>
+<td width="34%"><img src="docs/assets/screens/07-esnaf-dukkanim.png" alt="Shopkeeper home: first steps, add by voice, add by photo"></td>
 <td>
 
-- **Sesle ekleme:** «6204 rulman, 4 tane, 180 lira» der. Yapay zekâ ürünü, adedi ve fiyatı ayırır, esnaf onaylar.
-- **Fotoğrafla ekleme:** Ürünün ya da rafın fotoğrafını çeker. Yapay zekâ ürünü tanır, esnaf onaylar.
-- **Sesli kurulum:** Dükkân adı, ne sattığı, çalışma saatleri. Konuşur, yapay zekâ yapılandırır.
-- **İlk adımlar:** İlk ürün, ilk talep cevabı. Esnaf neyin değer ürettiğini görür.
-- **Gelen talepler:** Yakında bir müşteri arıyor. Tek dokunuşla cevap.
+- **Add by voice:** "6204 bearing, 4 of them, 180 lira." AI splits out the product, quantity and price; the shopkeeper confirms.
+- **Add by photo:** A photo of the product or the shelf. AI identifies it; the shopkeeper confirms.
+- **Voice setup:** Shop name, what it sells, opening hours. Spoken, structured by AI.
+- **First steps:** First product, first answered request. The shopkeeper sees what creates value.
+- **Incoming requests:** A customer nearby is looking. One tap to answer.
 
 </td>
 </tr>
 </table>
 
-### 4. Benimseme sistemi
+### 4. Built-in adoption
 
-İlk açılış ipuçları, rozet açıklaması, role göre yardım ekranı, «Bize yaz» destek kutusu, müşteri için «Sorduklarım» takibi ve anonim kullanım hunisi (`adoption_funnel`). Hepsi sunucu tarafında sınırlı: kullanıcı başına günde en fazla 300 olay ve 10 destek mesajı.
+First-run hints, badge explanations, role-based help, a "Write to us" support box, an "Asked" list for customers, and an anonymous usage funnel (`adoption_funnel`). All rate-limited on the server: at most 300 events and 10 support messages per user per day.
 
 ---
 
-## Ekranlar
+## Screens
 
 <table>
 <tr>
-<td align="center" width="25%"><img src="docs/assets/screens/01-hosgeldin.png" alt="Hoş geldin ekranı"><br><sub><b>Hoş geldin</b></sub></td>
-<td align="center" width="25%"><img src="docs/assets/screens/02-ana-ekran.png" alt="Ana ekran"><br><sub><b>Yaz, çek ya da söyle</b></sub></td>
-<td align="center" width="25%"><img src="docs/assets/screens/03-arama.png" alt="608ZZ rulman arama sonuçları"><br><sub><b>Model koduyla arama</b></sub></td>
-<td align="center" width="25%"><img src="docs/assets/screens/04-fotografla-arama.png" alt="Fotoğrafla arama sonucu"><br><sub><b>Fotoğrafla arama</b></sub></td>
+<td align="center" width="25%"><img src="docs/assets/screens/01-hosgeldin.png" alt="Welcome screen"><br><sub><b>Welcome</b></sub></td>
+<td align="center" width="25%"><img src="docs/assets/screens/02-ana-ekran.png" alt="Home screen"><br><sub><b>Type, snap or say it</b></sub></td>
+<td align="center" width="25%"><img src="docs/assets/screens/03-arama.png" alt="Results for 608ZZ bearing"><br><sub><b>Search by model code</b></sub></td>
+<td align="center" width="25%"><img src="docs/assets/screens/04-fotografla-arama.png" alt="Result of a photo search"><br><sub><b>Search by photo</b></sub></td>
 </tr>
 <tr>
-<td align="center"><img src="docs/assets/screens/05-rozetler.png" alt="Güven rozetleri"><br><sub><b>Güven rozetleri</b></sub></td>
-<td align="center"><img src="docs/assets/screens/06-dukkan-detayi.png" alt="Dükkân detayı"><br><sub><b>Yol tarifi, ara, mesaj</b></sub></td>
-<td align="center"><img src="docs/assets/screens/07-esnaf-dukkanim.png" alt="Esnaf ekranı"><br><sub><b>Esnaf: Dükkânım</b></sub></td>
-<td align="center" valign="middle"><sub>Ekranlar gerçek cihazdan alındı.<br>Uygulama arayüzü Türkçedir.<br><br>«Demo verisi» etiketli dükkânlar<br>örnek kayıtlardır.</sub></td>
+<td align="center"><img src="docs/assets/screens/05-rozetler.png" alt="Trust badges"><br><sub><b>Trust badges</b></sub></td>
+<td align="center"><img src="docs/assets/screens/06-dukkan-detayi.png" alt="Shop details"><br><sub><b>Directions, call, message</b></sub></td>
+<td align="center"><img src="docs/assets/screens/07-esnaf-dukkanim.png" alt="Shopkeeper screen"><br><sub><b>Shopkeeper: My shop</b></sub></td>
+<td align="center" valign="middle"><sub>Captured on a real device.<br><br>Shops labelled "Demo verisi"<br>(demo data) are sample records.</sub></td>
 </tr>
 </table>
 
 ---
 
-## Mimari
+## Architecture
 
 ```mermaid
 flowchart TB
-    subgraph App["📱 Mobil uygulama (Expo + React Native)"]
-        S[Müşteri: Ara / Bul / Git]
-        B[Esnaf: Dükkânım / Talepler / Tara]
+    subgraph App["📱 Mobile app (Expo + React Native)"]
+        S[Customer: Search / Find / Go]
+        B[Shopkeeper: My shop / Requests / Scan]
     end
     subgraph SB["Supabase"]
         AUTH[Auth]
-        DB[(Postgres + PostGIS + pg_trgm<br>RLS, security definer RPC'ler)]
+        DB[(Postgres + PostGIS + pg_trgm<br>RLS, security definer RPCs)]
         EF[Edge Functions<br>identify-product · extract-offer · transcribe]
     end
-    AI[OpenAI<br>görsel tanıma · yapılandırma · ses]
-    App -- yalnızca anon key --> AUTH
+    AI[OpenAI<br>vision · structuring · speech]
+    App -- anon key only --> AUTH
     App -- RPC --> DB
     App -- JWT --> EF
-    EF -- sunucu anahtarı --> AI
+    EF -- server key --> AI
     EF --> DB
 ```
 
-| Katman | Teknoloji |
+| Layer | Technology |
 |---|---|
-| Mobil | Expo SDK 58, expo-router, TypeScript, React Compiler, expo-audio, expo-location, expo-image-picker |
-| Veri | Supabase Postgres, PostGIS (uzaklık), pg_trgm (model kodu eşleme), Row Level Security |
-| İş mantığı | `security definer` RPC'ler, `search_path = ''`, her yazma işlemi oturum ve hız sınırıyla |
-| Yapay zekâ | Supabase Edge Functions (Deno) → OpenAI. Yapay zekâ anahtarı uygulamaya hiç girmez |
-| Arama | Model kodu normalizasyonu (`6204-2RS` ≈ `6204 2RS`, `M8×30` ≈ `M8x30`), kademeli eşleme, uzaklık ve güvene göre sıralama |
+| Mobile | Expo SDK 58, expo-router, TypeScript, React Compiler, expo-audio, expo-location, expo-image-picker |
+| Data | Supabase Postgres, PostGIS (distance), pg_trgm (model code matching), Row Level Security |
+| Business logic | `security definer` RPCs, `search_path = ''`, every write checked for a session and rate-limited |
+| AI | Supabase Edge Functions (Deno) → OpenAI. The AI key never ships in the app |
+| Search | Model code normalization (`6204-2RS` ≈ `6204 2RS`, `M8×30` ≈ `M8x30`), tiered matching, ranking by distance and trust |
 
-### Veritabanı
+### Database
 
-`supabase/migrations/` dosya sırasıyla uygulanır:
+Migrations in `supabase/migrations/` run in file order:
 
-| Migration | İçerik |
+| Migration | Contents |
 |---|---|
-| `0001`–`0004` | Profiller, uzantılar, katalog, dükkân, stok ve olaylar |
-| `0005`–`0007` | Geri bildirim, talepler, mesajlaşma tabloları ve RPC'leri |
-| `0008`–`0009` | Esnaf RPC'leri ve RLS politikaları |
-| `0010`–`0011` | Model kodu eşleme ve kademeli arama |
-| `0012` | Benimseme: olaylar, destek, ilerleme, «Sorduklarım» |
-| `0013` | Müşteri ↔ esnaf mesajlaşma |
-| `0014` | Demo bayrağının yalnızca dükkândan okunması |
+| `0001`–`0004` | Profiles, extensions, catalog, shops, stock and events |
+| `0005`–`0007` | Feedback, requests and messaging tables with their RPCs |
+| `0008`–`0009` | Shopkeeper RPCs and RLS policies |
+| `0010`–`0011` | Model code matching and tiered search |
+| `0012` | Adoption: events, support, progress, the customer's "Asked" list |
+| `0013` | Customer ↔ shopkeeper messaging |
+| `0014` | Demo flag read from the shop only |
 
-Ayrıntılar: [docs/DATABASE.md](docs/DATABASE.md)
+Details: [docs/DATABASE.md](docs/DATABASE.md) (in Turkish).
 
 ---
 
-## Çalıştırma
+## Getting started
 
-### Gerekenler
+You need Node 20+, and Docker (for local Supabase) or a Supabase cloud project.
 
-Node 20+, Docker (yerel Supabase için) ya da bir Supabase bulut projesi.
-
-### 1. Backend
+**1. Backend**
 
 ```bash
 npx supabase login
-npx supabase link --project-ref <proje-ref>
+npx supabase link --project-ref <project-ref>
 npx supabase db push --include-seed
-npx supabase secrets set --env-file supabase/functions/.env   # OPENAI_API_KEY burada, git'e girmez
+npx supabase secrets set --env-file supabase/functions/.env   # OPENAI_API_KEY lives here, never in git
 npx supabase functions deploy identify-product extract-offer transcribe
 ```
 
-Windows'ta tek adım: `scripts/deploy-cloud.ps1`.
+On Windows, one step: `scripts/deploy-cloud.ps1`.
 
-### 2. Uygulama
+**2. App**
 
 ```bash
 cd mobile
-cp .env.example .env.local   # EXPO_PUBLIC_SUPABASE_URL ve EXPO_PUBLIC_SUPABASE_ANON_KEY
+cp .env.example .env.local   # EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY
 npm install
-npx expo start               # Expo Go ile QR kodu okut
+npx expo start               # scan the QR code with Expo Go
 ```
 
-### 3. Android APK
+**3. Android APK**
 
 ```powershell
-.\scripts\build-apk.ps1 -SupabaseUrl "https://<proje>.supabase.co" -AnonKey "<anon-key>"
-# Çıktı: Desktop\Vision.apk  (arm64 telefonlar + x86_64 emülatör)
+.\scripts\build-apk.ps1 -SupabaseUrl "https://<project>.supabase.co" -AnonKey "<anon-key>"
+# Output: Desktop\Vision.apk  (arm64 phones + x86_64 emulator)
 ```
 
-### Kontroller
-
-```bash
-cd mobile
-npx tsc --noEmit
-npx expo lint
-```
-
-Veritabanı testi: `supabase/tests/verify.sql`.
+**Checks:** `npx tsc --noEmit` and `npx expo lint` in `mobile/`; database test in `supabase/tests/verify.sql`.
 
 ---
 
-## İlkeler
+## Principles
 
-- **Uydurma yok.** Bilinmeyen bilgi «bilinmiyor» olarak gösterilir.
-- **Sahte veri gerçek gibi görünmez.** Demo kayıtlar `is_synthetic = true` ile işaretlidir ve uygulamada «Demo verisi» etiketiyle görünür.
-- **Bitmemiş özellik çalışıyor gibi sunulmaz.** «Yakında.» yazar.
-- **Anahtarlar:** Uygulamada yalnızca Supabase anon key bulunur. Yapay zekâ ve servis anahtarları Edge Functions'ta kalır.
-- **Metin:** En az kelime, en çok anlam.
+- **Nothing made up.** Unknown information is shown as unknown.
+- **Demo data never looks real.** Sample records are flagged `is_synthetic = true` and labelled "Demo verisi" in the app.
+- **Unfinished features don't pretend to work.** They say "Coming soon."
+- **Keys:** the app holds only the Supabase anon key. AI and service keys stay in Edge Functions.
+- **Copy:** fewest words, most meaning.
 
-## Proje yapısı
+## Project structure
 
 ```
-mobile/              Expo uygulaması (ürünün kendisi)
-  src/app/           ekranlar (expo-router)
-  src/components/    arayüz bileşenleri
-  src/lib/           Supabase istemcisi, arama, mesajlaşma, benimseme
-  src/i18n/tr.ts     tüm arayüz metinleri
+mobile/              Expo app (the product itself)
+  src/app/           screens (expo-router)
+  src/components/    UI components
+  src/lib/           Supabase client, search, messaging, adoption
+  src/i18n/tr.ts     every UI string
 supabase/
-  migrations/        şema, RLS, RPC'ler
-  functions/         Edge Functions (yapay zekâ)
-  tests/             veritabanı doğrulama betiği
-scripts/             APK ve bulut kurulum betikleri
-docs/                ürün tanımı, veritabanı, tasarım ve süreç notları
-legacy/web-v0/       ilk web prototipi (arşiv)
+  migrations/        schema, RLS, RPCs
+  functions/         Edge Functions (AI)
+  tests/             database verification script
+scripts/             APK and cloud setup scripts
+docs/                product, data, design and process notes
+legacy/web-v0/       first web prototype (archive)
 ```
 
-Belgelerin rehberi: [docs/README.md](docs/README.md)
+A guide to every document: [docs/README.md](docs/README.md)
 
-## Yol haritası
+## Roadmap
 
-- **Harita her etkileşimle doğrulanır:** her arama, her cevap ve her «Buldun mu?» geri bildirimi veriyi biraz daha doğru yapar.
-- **Sırada:** esnafın rafını yapay zekâ aramalarında da görünür kılmak (API / MCP).
+- **A map that gets better with use:** every search, answer and "Did you find it?" makes the data more accurate.
+- **Next:** making local shelves visible to AI search too (API / MCP).
 
-## Ekip
+## Team
 
-COSMOPOL Hackathon 2026 için geliştirildi.
+Built for COSMOPOL Hackathon 2026.
 
-Ürün ve yön: **Adil Sevim**. Uygulama, veritabanı ve marka, insan ve yapay zekâ ajanlarının birlikte çalıştığı bir düzende üretildi. Bu düzenin kuralları [AGENTS.md](AGENTS.md) ve [ghost/](ghost/) klasöründe.
+Product and direction: **Adil Sevim**. The app, database and brand were built by humans and AI agents working together; the rules of that setup are in [AGENTS.md](AGENTS.md) and [ghost/](ghost/).
