@@ -17,7 +17,11 @@
 <br>
 
 <div align="center">
-<a href="https://youtu.be/wNGY88Ws-bw"><img src="docs/assets/video-tr.jpg" alt="Vision tanıtım filmini YouTube'da izle" width="88%"></a>
+
+https://github.com/AdilSevim/Vision/raw/main/docs/assets/vision-film-tr.mp4
+
+<sub>Tanıtım filmi, 1:56 · <a href="https://youtu.be/wNGY88Ws-bw">YouTube'da izle</a> · <a href="docs/assets/vision-film-tr.mp4">İndir</a></sub>
+
 </div>
 
 ---

@@ -17,7 +17,11 @@
 <br>
 
 <div align="center">
-<a href="https://youtu.be/wNGY88Ws-bw"><img src="docs/assets/video-en.jpg" alt="Watch the Vision film on YouTube" width="88%"></a>
+
+https://github.com/AdilSevim/Vision/raw/main/docs/assets/vision-film-en.mp4
+
+<sub>Product film, 1:45 · <a href="https://youtu.be/wNGY88Ws-bw">Watch on YouTube</a> · <a href="docs/assets/vision-film-en.mp4">Download</a></sub>
+
 </div>
 
 ---
