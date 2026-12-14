@@ -18,7 +18,7 @@
 
 <div align="center">
 
-https://github.com/AdilSevim/Vision/raw/main/docs/assets/vision-film-tr.mp4
+https://github.com/user-attachments/assets/1c6a5782-b5e4-4106-af29-058a4d94ec60
 
 <sub>Tanıtım filmi, 1:56 · <a href="https://youtu.be/wNGY88Ws-bw">YouTube'da izle</a> · <a href="docs/assets/vision-film-tr.mp4">İndir</a></sub>
 
